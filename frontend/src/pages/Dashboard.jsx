@@ -43,13 +43,12 @@ import {
   Tooltip,
 } from "recharts";
 import AddTransactionModal from "../components/Add";
+import { API_BASE, getToken } from "../lib/api";
 
-const API_BASE = "http://localhost:4000/api";
 
 const getAuthHeader = () => {
-  const token =
-    localStorage.getItem("token") || localStorage.getItem("authToken");
-  return token ? { Authorization: `Bearer ${token} ` } : {};
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
 // to convert date to ISO timeline
@@ -67,7 +66,7 @@ function toIsoWithClientTime(dateValue) {
 
   try {
     return new Date(dateValue).toISOString();
-  } catch (err) {
+  } catch {
     return new Date().toISOString();
   }
 }
@@ -193,10 +192,8 @@ const Dashboard = () => {
   const expenseChange = useMemo(() => {
     const prev = prevTimeFrameData.expenses;
     const curr = displayExpenses;
-    if (!prev) {
-      if (!curr) return 0;
-      return 100;
-    }
+    // No spending in the previous period: a percentage would be meaningless, not "100%".
+    if (!prev) return null;
     return Math.round(((curr - prev) / prev) * 100);
   }, [prevTimeFrameData, displayExpenses]);
 
@@ -478,16 +475,24 @@ const Dashboard = () => {
                 expenseChange >= 0 ? trendStyles.positive : trendStyles.negative
               }`}
             >
-              {expenseChange >= 0 ? (
-                <TrendingUp className=" w-4 h-4" />
+              {expenseChange === null ? (
+                <span className="text-gray-500">
+                  No expenses in {prevTimeFrameRange.label.toLowerCase()} to compare
+                </span>
               ) : (
-                <TrendingDown className=" w-4 h-4" />
+                <>
+                  {expenseChange >= 0 ? (
+                    <TrendingUp className=" w-4 h-4" />
+                  ) : (
+                    <TrendingDown className=" w-4 h-4" />
+                  )}
+                  <span>
+                    {Math.abs(expenseChange)}%{" "}
+                    {expenseChange >= 0 ? "increase" : "decrease"} from{" "}
+                    {prevTimeFrameRange.label}
+                  </span>
+                </>
               )}
-              <span>
-                {Math.abs(expenseChange)}%{" "}
-                {expenseChange >= 0 ? "increase" : "decrease"} from{" "}
-                {prevTimeFrameRange.label}
-              </span>
             </div>
           }
         />

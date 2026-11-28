@@ -14,8 +14,8 @@ import axios from "axios";
 import Income from "./pages/Income";
 import Expense from "./pages/Expense";
 import Profile from "./pages/Profile";
+import { API_ORIGIN as API_URL } from "./lib/api";
 
-const API_URL = "http://localhost:4000";
 
 // to get transaction from localstorage
 const getTransactionsFromStorage = () => {
@@ -47,7 +47,7 @@ const ScrollToTop = () => {
 
 const App = () => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
+  const [, setToken] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();

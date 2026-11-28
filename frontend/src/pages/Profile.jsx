@@ -5,8 +5,9 @@ import { Eye, EyeOff, Lock, User, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
+import { API_BASE, getToken } from "../lib/api";
 
-const BASE_URL = "http://localhost:4000/api";
+const BASE_URL = API_BASE;
 
 Modal.setAppElement("#root");
 // Move PasswordInput component outside of ProfilePage to prevent recreation on every render
@@ -71,7 +72,7 @@ const Profile = ({onUpdateProfile, onLogout }) => {
   const [passwordErrors, setPasswordErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
-  const getAuthToken = useCallback(() => localStorage.getItem("token"), []);
+  const getAuthToken = useCallback(() => getToken(), []);
 
   // API request
   const handleApiRequest = useCallback(
@@ -115,7 +116,7 @@ const Profile = ({onUpdateProfile, onLogout }) => {
           setUser(userData);
           setTempUser(userData);
         }
-      } catch (err) {
+      } catch {
         toast.error("Failed to load user data");
       }
     };

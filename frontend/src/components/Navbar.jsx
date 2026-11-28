@@ -4,15 +4,17 @@ import img1 from "../assets/logo.svg";
 import { ChevronDown, LogOut, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_BASE, getToken } from "../lib/api";
 
-const BASE_URL = "http://localhost:4000/api";
+const BASE_URL = API_BASE;
 
 const Navbar = ({ user: propUser, onLogout }) => {
   const navigate = useNavigate();
   const menuRef = useRef();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [fetchedUser, setUser] = useState(null);
 
-  const user = propUser || {
+  const user = propUser || fetchedUser || {
     name: "",
     email: "",
   };
@@ -21,7 +23,7 @@ const Navbar = ({ user: propUser, onLogout }) => {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const token = localStorage.getItem("token");
+        const token = getToken();
         if (!token) return;
 
         const response = await axios.get(`${BASE_URL}/user/me`, {

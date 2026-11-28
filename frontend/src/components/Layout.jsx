@@ -25,8 +25,8 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { Outlet } from "react-router-dom";
+import { API_BASE, getToken } from "../lib/api";
 
-const API_BASE = "http://localhost:4000/api";
 const CATEGORY_ICONS = {
   Food: <Utensils className="w-4 h-4" />,
   Housing: <Home className="w-4 h-4" />,
@@ -84,7 +84,7 @@ const Layout = ({ onLogout, user }) => {
   const fetchTransactions = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
       const [incomeRes, expenseRes] = await Promise.all([
@@ -128,7 +128,7 @@ const Layout = ({ onLogout, user }) => {
   //to add transaction either income or expense
   const addTransaction = async (transaction) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const endpoint =
         transaction.type === "income" ? "income/add" : "expense/add";
@@ -147,7 +147,7 @@ const Layout = ({ onLogout, user }) => {
   //to update any transaction
   const editTransaction = async (id, transaction) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const endpoint =
         transaction.type === "income" ? "income/update" : "expense/update";
@@ -168,7 +168,7 @@ const Layout = ({ onLogout, user }) => {
   //to delete a transaction
   const deleteTransaction = async (id, type) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const endpoint = type === "income" ? "income/delete" : "expense/delete";
       await axios.delete(`${API_BASE}/${endpoint}/${id}`, { headers });
@@ -237,14 +237,15 @@ const Layout = ({ onLogout, user }) => {
       .filter((t) => t.type === "expense")
       .reduce((sum, t) => sum + Number(t.amount), 0);
 
-    const expenseChange =
-      previous30DaysExpenses > 0
-        ? Math.round(
-            ((last30DaysExpenses - previous30DaysExpenses) /
-              previous30DaysExpenses) *
-              100,
-          )
-        : 0;
+    const previous30DaysIncome = previous30DaysTransactions
+      .filter((t) => t.type === "income")
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    // null = no data in the previous period, so no honest comparison is possible.
+    const percentChange = (current, previous) =>
+      previous > 0 ? Math.round(((current - previous) / previous) * 100) : null;
+    const expenseChange = percentChange(last30DaysExpenses, previous30DaysExpenses);
+    const incomeChange = percentChange(last30DaysIncome, previous30DaysIncome);
 
     return {
       totalTransactions: transactions.length,
@@ -257,6 +258,7 @@ const Layout = ({ onLogout, user }) => {
       last30DaysCount: last30DaysTransactions.length,
       savingsRate,
       expenseChange,
+      incomeChange,
     };
   }, [transactions]);
 
@@ -337,10 +339,15 @@ const Layout = ({ onLogout, user }) => {
               </div>
             </div>
             <p className={styles.statCards.cardFooter}>
-              <span className=" text-indigo-600 font-medium">
-                +₹{stats.last30DaysSavings.toLocaleString("en-IN")}
+              <span
+                className={`${stats.last30DaysSavings < 0 ? "text-rose-600" : "text-indigo-600"} font-medium`}
+              >
+                {stats.last30DaysSavings < 0 ? "-" : "+"}₹
+                {Math.abs(stats.last30DaysSavings).toLocaleString("en-IN", {
+                  maximumFractionDigits: 2,
+                })}
               </span>{" "}
-              this month
+              in the last 30 days
             </p>
           </div>
 
@@ -348,7 +355,7 @@ const Layout = ({ onLogout, user }) => {
           <div className={styles.statCards.card}>
             <div className={styles.statCards.cardHeader}>
               <div>
-                <p className={styles.statCards.cardTitle}>Monthly Income</p>
+                <p className={styles.statCards.cardTitle}>Income (30 days)</p>
                 <p className={styles.statCards.cardValue}>
                   ₹
                   {stats.last30DaysIncome.toLocaleString("en-IN", {
@@ -361,15 +368,26 @@ const Layout = ({ onLogout, user }) => {
               </div>
             </div>
             <p className={styles.statCards.cardFooter}>
-              <span className=" text-green-600 font-medium">+12.5%</span> from
-              last month
+              {stats.incomeChange === null ? (
+                "No income in the previous 30 days"
+              ) : (
+                <>
+                  <span
+                    className={`${stats.incomeChange < 0 ? "text-rose-600" : "text-green-600"} font-medium`}
+                  >
+                    {stats.incomeChange > 0 ? "+" : ""}
+                    {stats.incomeChange}%
+                  </span>{" "}
+                  vs previous 30 days
+                </>
+              )}
             </p>
           </div>
 
           <div className={styles.statCards.card}>
             <div className={styles.statCards.cardHeader}>
               <div>
-                <p className={styles.statCards.cardTitle}>Monthly Expense</p>
+                <p className={styles.statCards.cardTitle}>Expenses (30 days)</p>
                 <p className={styles.statCards.cardValue}>
                   ₹
                   {stats.last30DaysExpenses.toLocaleString("en-IN", {
@@ -382,15 +400,21 @@ const Layout = ({ onLogout, user }) => {
               </div>
             </div>
             <p className={styles.statCards.cardFooter}>
-              <span
-                className={`${styles.colors.expenseChange(
-                  stats.expenseChange,
-                )} font-medium`}
-              >
-                {stats.expenseChange > 0 ? "+" : ""}
-                {stats.expenseChange}%
-              </span>{" "}
-              from last month
+              {stats.expenseChange === null ? (
+                "No expenses in the previous 30 days"
+              ) : (
+                <>
+                  <span
+                    className={`${styles.colors.expenseChange(
+                      stats.expenseChange,
+                    )} font-medium`}
+                  >
+                    {stats.expenseChange > 0 ? "+" : ""}
+                    {stats.expenseChange}%
+                  </span>{" "}
+                  vs previous 30 days
+                </>
+              )}
             </p>
           </div>
 

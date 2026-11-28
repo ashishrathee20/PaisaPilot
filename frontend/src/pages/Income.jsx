@@ -30,8 +30,8 @@ import FinancialCard from "../components/FinancialCard";
 import { getTimeFrameRange, generateChartPoints } from "../components/Helpers";
 import { INCOME_COLORS, CATEGORY_ICONS_Inc } from "../assets/color";
 import { incomeStyles as styles } from "../assets/dummyStyles";
+import { API_BASE, getToken } from "../lib/api";
 
-const API_BASE = "http://localhost:4000/api";
 
 //helps in converting date to ISO time
 function toIsoWithClientTime(dateValue) {
@@ -48,7 +48,7 @@ function toIsoWithClientTime(dateValue) {
 
   try {
     return new Date(dateValue).toISOString();
-  } catch (err) {
+  } catch {
     return new Date().toISOString();
   }
 }
@@ -204,7 +204,7 @@ const Income = () => {
 
   //to get the token from localstorage
   const getAuthHeaders = useCallback(() => {
-    const token = localStorage.getItem("token");
+    const token = getToken();
     return token ? { Authorization: `Bearer ${token}` } : {};
   }, []);
 

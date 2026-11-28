@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, Loader2, Send, Sparkles, Trash2, X } from "lucide-react";
+import { API_BASE, getToken } from "../lib/api";
 
-const API_BASE = "http://localhost:4000/api";
 
 const SUGGESTIONS = [
   "How much did I spend this month?",
@@ -20,7 +20,7 @@ const WELCOME = {
 
 const getAuthHeaders = () => {
   const token =
-    localStorage.getItem("token") || sessionStorage.getItem("token");
+    getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
