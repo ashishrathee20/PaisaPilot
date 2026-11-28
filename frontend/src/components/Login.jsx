@@ -105,7 +105,7 @@ const Login = ({ onLogin, API_URL = API_ORIGIN }) => {
           </div>
           <h1 className={loginStyles.headerTitle}>Welcome Back</h1>
           <p className={loginStyles.headerSubtitle}>
-            Sign in to your Expense Tracker account
+            Sign in to your PaisaPilot account
           </p>
         </div>
 

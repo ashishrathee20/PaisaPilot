@@ -1,6 +1,6 @@
 # Technical interview guide
 
-How the implemented parts of FinTrack work, and why they were built this way. Each answer points to the code, so you can open it during a walkthrough.
+How the implemented parts of PaisaPilot work, and why they were built this way. Each answer points to the code, so you can open it during a walkthrough.
 
 ---
 

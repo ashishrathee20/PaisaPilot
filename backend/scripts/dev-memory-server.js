@@ -4,7 +4,7 @@
 import { MongoMemoryServer } from "mongodb-memory-server";
 
 const mongod = await MongoMemoryServer.create();
-process.env.MONGO_URI = mongod.getUri("fintrack-dev");
+process.env.MONGO_URI = mongod.getUri("paisapilot-dev");
 process.env.JWT_SECRET ??= "dev-only-secret-not-for-production-use-0000";
 process.env.NODE_ENV ??= "development";
 

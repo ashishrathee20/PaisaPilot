@@ -5,7 +5,7 @@ let mongod;
 
 export async function setup({ provide }) {
     mongod = await MongoMemoryServer.create();
-    provide("mongoUri", mongod.getUri("fintrack-test"));
+    provide("mongoUri", mongod.getUri("paisapilot-test"));
 }
 
 export async function teardown() {

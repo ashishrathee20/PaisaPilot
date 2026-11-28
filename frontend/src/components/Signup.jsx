@@ -132,7 +132,7 @@ const Signup = ({ API_URL = API_ORIGIN, onSignup }) => {
           </div>
           <h1 className={signupStyles.headerTitle}>Create Account</h1>
           <p className={signupStyles.headerSubtitle}>
-            Join Expense Tracker to manage your finances
+            Join PaisaPilot to manage your finances
           </p>
         </div>
 

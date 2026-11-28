@@ -1,4 +1,4 @@
-# FinTrack: Expense Tracker & Personal Finance Dashboard
+# PaisaPilot: AI-Powered Personal Finance Tracker
 
 A full-stack MERN application for tracking income and expenses, setting budgets, and understanding spending, with INR formatting and an optional AI assistant.
 

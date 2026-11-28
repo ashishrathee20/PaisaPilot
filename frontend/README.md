@@ -1,6 +1,6 @@
 # Frontend
 
-React + Vite client for FinTrack. See the [root README](../README.md) for setup, architecture and features.
+React + Vite client for PaisaPilot. See the [root README](../README.md) for setup, architecture and features.
 
 ```bash
 npm install

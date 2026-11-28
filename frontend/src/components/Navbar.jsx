@@ -71,10 +71,10 @@ const Navbar = ({ user: propUser, onLogout }) => {
           className={navbarStyles.logoContainer}
         >
           <div className={navbarStyles.logoImage}>
-            <img src={img1} alt="logo" />
+            <img src={img1} alt="PaisaPilot logo" />
           </div>
           <span className={navbarStyles.logoText}>
-            Expense<span className={navbarStyles.logoAccent}>Tracker</span>
+            Paisa<span className={navbarStyles.logoAccent}>Pilot</span>
           </span>
         </div>
 
