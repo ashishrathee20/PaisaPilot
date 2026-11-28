@@ -1,209 +1,63 @@
-import User from '../models/userModel.js';
-import validator from 'validator';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import User from "../models/userModel.js";
+import { env } from "../config/env.js";
+import { conflict, notFound, unauthorized } from "../lib/errors.js";
 
-const JWT_SECRET = 'your_jwt_secret_here';
-const TOKEN_EXPIRES = '24h';
+const BCRYPT_ROUNDS = 12;
 
 const createToken = (userId) =>
-    jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: TOKEN_EXPIRES });
+    jwt.sign({ id: String(userId) }, env.JWT_SECRET, { expiresIn: env.JWT_EXPIRES_IN, algorithm: "HS256" });
 
-// REGISTER A USER
+const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email });
+
+// Bodies below come from req.valid (validated + sanitised by zod), never raw req.body.
+
 export async function registerUser(req, res) {
-    const { name, email, password } = req.body;
-    if (!name || !email || !password) {
-        return res.status(400).json({
-            success: false,
-            message: "All fields are required."
-        });
-    }
-    if (!validator.isEmail(email)) {
-        return res.status(400).json({
-            success: false,
-            message: "Invalid email"
-        });
-    }
-    if (password.length < 8) {
-        return res.status(400).json({
-            success: false,
-            message: "Password must be atleast of 8 characters."
-        })
-    }
+    const { name, email, password } = req.valid.body;
+    if (await User.exists({ email })) throw conflict("User already present");
 
-    try {
-        if (await User.findOne({ email })) {
-            return res.status(409).json({
-                success: false,
-                message: "User already present"
-            });
-        }
-
-        const hashed = await bcrypt.hash(password, 10);
-        const user = await User.create({ name, email, password: hashed });
-        const token = createToken(user._id);
-        res.status(201).json({
-            success: true,
-            token,
-            user: { id: user._id, name: user.name, email: user.email }
-        });
-    }
-
-    catch (err) {
-        console.error(err);
-        res.status(500).json({
-            success: false,
-            message: "Server Error"
-        });
-    }
+    const hashed = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    const user = await User.create({ name, email, password: hashed });
+    res.status(201).json({ success: true, token: createToken(user._id), user: publicUser(user) });
 }
 
-// to login a user
 export async function loginUser(req, res) {
-    const { email, password } = req.body;
-    if (!email || !password) {
-        return res.status(400).json({
-            success: false,
-            message: "Both fields are required."
-        });
+    const { email, password } = req.valid.body;
+    const user = await User.findOne({ email });
+    // Same message whether the email or the password is wrong, so accounts can't be enumerated.
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+        throw unauthorized("Invalid email or password");
     }
-
-    try {
-        const user = await User.findOne({ email });
-        if (!user) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid email or password"
-            });
-        }
-
-        const match = await bcrypt.compare(password, user.password);
-        if (!match) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid email or password"
-            });
-        }
-
-        const token = createToken(user._id);
-        res.json({
-            success: true,
-            token,
-            user: {
-                id: user._id,
-                name: user.name,
-                email: user.email
-            }
-        });
-    }
-
-    catch (err) {
-        console.error(err);
-        res.status(500).json({
-            success: false,
-            message: "Server Error"
-        });
-    }
+    res.json({ success: true, token: createToken(user._id), user: publicUser(user) });
 }
 
-// to get login user details
 export async function getCurrentUser(req, res) {
-    try {
-        const user = await User.findById(req.user.id).select("name email");
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found"
-            });
-        }
-        res.json({ success: true, user });
-    }
-
-    catch (err) {
-        console.error(err);
-        res.status(500).json({
-            success: false,
-            message: "Server Error"
-        });
-    }
+    const user = await User.findById(req.user._id).select("name email");
+    if (!user) throw notFound("User not found");
+    res.json({ success: true, user });
 }
 
-// to update a user profile
 export async function updateProfile(req, res) {
-    const { name, email } = req.body;
-    if (!name || !email || !validator.isEmail(email)) {
-        return res.status(400).json({
-            success: false,
-            message: "Valid email and name are required."
-        });
-    }
+    const { name, email } = req.valid.body;
+    if (await User.exists({ email, _id: { $ne: req.user._id } })) throw conflict("Email already in use.");
 
-    try {
-        const exists = await User.findOne({ email, _id: { $ne: req.user.id } });
-        if (exists) {
-            return res.status(409).json({
-                success: false,
-                message: "Email already in use."
-            });
-        }
-        const user = await User.findByIdAndUpdate(
-            req.user.id,
-            { name, email },
-            { new: true, runValidators: true, select: "name email" }
-        );
-        res.json({
-            success: true,
-            user
-        })
-    }
-
-    catch (err) {
-        console.error(err);
-        res.status(500).json({
-            success: false,
-            message: "Server Error"
-        });
-    }
+    const user = await User.findByIdAndUpdate(
+        req.user._id,
+        { name, email },
+        { new: true, runValidators: true, select: "name email" },
+    );
+    res.json({ success: true, user });
 }
 
-// to change user password
 export async function updatePassword(req, res) {
-    const { currentPassword, newPassword } = req.body;
-    if (!currentPassword || !newPassword || newPassword.length < 8) {
-        return res.status(400).json({
-            success: false,
-            message: "Password invalid or too short."
-        });
+    const { currentPassword, newPassword } = req.valid.body;
+    const user = await User.findById(req.user._id).select("password");
+    if (!user) throw notFound("User not found.");
+    if (!(await bcrypt.compare(currentPassword, user.password))) {
+        throw unauthorized("Current Password is incorrect.");
     }
-    try {
-        const user = await User.findById(req.user.id).select("password");
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found."
-            });
-        }
-
-        const match = await bcrypt.compare(currentPassword, user.password);
-        if (!match) {
-            return res.status(401).json({
-                success: false,
-                message: "Current Password is incorrect."
-            });
-        }
-        user.password = await bcrypt.hash(newPassword, 10);
-        await user.save();
-        res.json({
-            success: true,
-            message: "Password changed"
-        });
-    }
-
-    catch (err) {
-        console.error(err);
-        res.status(500).json({
-            success: false,
-            message: "Server Error"
-        });
-    }
+    user.password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    await user.save();
+    res.json({ success: true, message: "Password changed" });
 }

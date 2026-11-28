@@ -1,34 +1,5 @@
 import mongoose from "mongoose";
+import { buildTransactionSchema } from "./transactionSchema.js";
 
-const expenseSchema = new mongoose.Schema({
-    description: {
-        type: String,
-        required: true
-    },
-    amount: {
-        type: Number,
-        required: true
-    },
-    category: {
-        type: String,
-        required: true,
-    },
-    date: {
-        type: Date,
-        required: true
-    },
-    userId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "user",
-        required: true,
-    },
-    type: {
-        type: String,
-        default: "expense",
-    },
-}, {
-    timestamps: true
-});
-
-const expenseModel = mongoose.models.expense || mongoose.model("expense", expenseSchema);
+const expenseModel = mongoose.models.expense || mongoose.model("expense", buildTransactionSchema("expense"));
 export default expenseModel;

@@ -1,16 +1,25 @@
-import express from 'express'
-import authMiddleware from '../middleware/auth.js';
-import { addIncome, deleteIncome, downloadIncomeExcel, getAllIncome, getIncomeOverview, updateIncome } from '../controllers/incomeController.js';
+import express from "express";
+import authMiddleware from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import { idParams } from "../validators/common.js";
+import { createTransactionBody, overviewQuery, updateTransactionBody } from "../validators/transactionValidators.js";
+import {
+    addIncome,
+    deleteIncome,
+    downloadIncomeExcel,
+    getAllIncome,
+    getIncomeOverview,
+    updateIncome,
+} from "../controllers/incomeController.js";
 
 const incomeRouter = express.Router();
+incomeRouter.use(authMiddleware);
 
-incomeRouter.post("/add", authMiddleware, addIncome);
-incomeRouter.get("/get", authMiddleware, getAllIncome);
-
-incomeRouter.put("/update/:id", authMiddleware, updateIncome);
-incomeRouter.get("/downloadexcel", authMiddleware, downloadIncomeExcel);
-
-incomeRouter.delete("/delete/:id", authMiddleware, deleteIncome);
-incomeRouter.get("/overview", authMiddleware, getIncomeOverview);
+incomeRouter.post("/add", validate({ body: createTransactionBody }), addIncome);
+incomeRouter.get("/get", getAllIncome);
+incomeRouter.put("/update/:id", validate({ params: idParams, body: updateTransactionBody }), updateIncome);
+incomeRouter.get("/downloadexcel", downloadIncomeExcel);
+incomeRouter.delete("/delete/:id", validate({ params: idParams }), deleteIncome);
+incomeRouter.get("/overview", validate({ query: overviewQuery }), getIncomeOverview);
 
 export default incomeRouter;

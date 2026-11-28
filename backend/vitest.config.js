@@ -1,0 +1,13 @@
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+    test: {
+        environment: "node",
+        globalSetup: ["./tests/globalSetup.js"],
+        setupFiles: ["./tests/setup.js"],
+        // One in-memory MongoDB is shared, so test files run one at a time.
+        fileParallelism: false,
+        testTimeout: 30_000,
+        hookTimeout: 180_000, // first run downloads the MongoDB binary
+    },
+});

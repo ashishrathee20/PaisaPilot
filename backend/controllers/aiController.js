@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import incomeModel from "../models/incomeModel.js";
 import expenseModel from "../models/expenseModel.js";
+import { env } from "../config/env.js";
+import { logger } from "../lib/logger.js";
 
 // The client reads ANTHROPIC_API_KEY from the environment (backend/.env).
 // Created lazily so the server still starts if the key isn't set yet.
@@ -112,7 +114,7 @@ function sanitizeHistory(messages) {
 }
 
 export async function chatWithAssistant(req, res) {
-    if (!process.env.ANTHROPIC_API_KEY) {
+    if (!env.aiEnabled) {
         return res.status(503).json({
             success: false,
             message: "AI Help is not configured. Add ANTHROPIC_API_KEY to backend/.env and restart the server.",
@@ -160,21 +162,21 @@ export async function chatWithAssistant(req, res) {
         });
     } catch (err) {
         if (err instanceof Anthropic.AuthenticationError) {
-            console.error("AI chat: invalid ANTHROPIC_API_KEY");
+            logger.error("AI chat: invalid ANTHROPIC_API_KEY");
             return res.status(503).json({ success: false, message: "AI Help is misconfigured (invalid API key)." });
         }
         if (err instanceof Anthropic.RateLimitError) {
             return res.status(429).json({ success: false, message: "AI Help is busy right now. Please try again in a moment." });
         }
         if (err instanceof Anthropic.APIConnectionError) {
-            console.error("AI chat: could not reach the Anthropic API:", err.message);
+            logger.error({ err: err.message }, "AI chat: could not reach the Anthropic API");
             return res.status(502).json({ success: false, message: "Couldn't reach the AI service. Please try again." });
         }
         if (err instanceof Anthropic.APIError) {
-            console.error(`AI chat: API error ${err.status}:`, err.message);
+            logger.error({ status: err.status, err: err.message }, "AI chat: API error");
             return res.status(502).json({ success: false, message: "The AI service returned an error. Please try again." });
         }
-        console.error("AI chat error:", err);
+        logger.error({ err }, "AI chat error");
         return res.status(500).json({ success: false, message: "Something went wrong with AI Help." });
     }
 }

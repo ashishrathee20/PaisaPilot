@@ -1,63 +1,53 @@
 import incomeModel from "../models/incomeModel.js";
 import expenseModel from "../models/expenseModel.js";
+import { percentOf, sumRupees, toPaise, fromPaise } from "../utils/money.js";
 
+// Current-month overview for the dashboard. All totals are computed in integer paise.
 export async function getDashboardOverview(req, res) {
     const userId = req.user._id;
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const range = { userId, date: { $gte: startOfMonth, $lte: now } };
 
-    try {
-        const incomes = await incomeModel.find({
-            userId,
-            date: { $gte: startOfMonth, $lte: now },
-        }).lean();
+    const [incomes, expenses] = await Promise.all([
+        incomeModel.find(range).lean(),
+        expenseModel.find(range).lean(),
+    ]);
 
-        const expenses = await expenseModel.find({
-            userId,
-            date: { $gte: startOfMonth, $lte: now },
-        }).lean();
+    const monthlyIncome = sumRupees(incomes);
+    const monthlyExpense = sumRupees(expenses);
+    const savings = fromPaise(toPaise(monthlyIncome) - toPaise(monthlyExpense));
+    const savingsRate = percentOf(savings, monthlyIncome);
 
-        const monthlyIncome = incomes.reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
-        const monthlyExpense = expenses.reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
-        const savings = monthlyIncome - monthlyExpense;
-        const savingsRate = monthlyIncome === 0 ? 0 : Math.round((savings / monthlyIncome) * 100);
+    const recentTransactions = [
+        ...incomes.map((i) => ({ ...i, type: "income" })),
+        ...expenses.map((e) => ({ ...e, type: "expense" })),
+    ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-        const recentTransactions = [
-            ...incomes.map((i) => ({ ...i, type: "income" })),
-            ...expenses.map((e) => ({ ...e, type: "expense" })),
-        ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-        const spendByCategory = {};
-        for (const exp of expenses) {
-            const cat = exp.category || "Other";
-            spendByCategory[cat] = (spendByCategory[cat] || 0) + Number(exp.amount || 0);
-        }
-
-        const expenseDistribution = Object.entries(spendByCategory).map(([category, amount]) => ({
-            category,
-            amount,
-            percent: monthlyExpense === 0 ? 0 : Math.round((amount / monthlyExpense) * 100),
-        }));//for chart
-
-        return res.status(200).json({
-            success: true,
-            data: {
-                monthlyIncome,
-                monthlyExpense,
-                savings,
-                savingsRate,
-                recentTransactions,
-                spendByCategory,
-                expenseDistribution
-            }
-        })
+    const paiseByCategory = {};
+    for (const exp of expenses) {
+        const cat = exp.category || "Other";
+        paiseByCategory[cat] = (paiseByCategory[cat] || 0) + toPaise(exp.amount);
     }
+    const spendByCategory = Object.fromEntries(
+        Object.entries(paiseByCategory).map(([cat, paise]) => [cat, fromPaise(paise)]),
+    );
+    const expenseDistribution = Object.entries(spendByCategory).map(([category, amount]) => ({
+        category,
+        amount,
+        percent: percentOf(amount, monthlyExpense),
+    }));
 
-    catch (err) {
-        console.error("GetDashboardOverview Error:", err);
-        return res.status(500).json({
-            success: false,
-            message: "Dashboard Fetch failed"
-        });
-    }
+    res.status(200).json({
+        success: true,
+        data: {
+            monthlyIncome,
+            monthlyExpense,
+            savings,
+            savingsRate,
+            recentTransactions,
+            spendByCategory,
+            expenseDistribution,
+        },
+    });
 }
