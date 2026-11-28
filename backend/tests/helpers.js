@@ -25,5 +25,6 @@ export async function registerUser(overrides = {}) {
         post: (url, data) => request(app).post(url).set(auth).send(data),
         put: (url, data) => request(app).put(url).set(auth).send(data),
         del: (url) => request(app).delete(url).set(auth),
+        patch: (url, data) => request(app).patch(url).set(auth).send(data),
     };
 }

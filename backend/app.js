@@ -14,6 +14,7 @@ import incomeRouter from "./routes/incomeRoute.js";
 import expenseRouter from "./routes/expenseRoute.js";
 import dashboardRouter from "./routes/dashboardRoute.js";
 import aiRouter from "./routes/aiRoute.js";
+import budgetRouter from "./routes/budgetRoute.js";
 
 // Builds the Express app without connecting to the database or listening,
 // so tests can exercise it with supertest against an in-memory MongoDB.
@@ -58,6 +59,7 @@ export function createApp() {
     app.use("/api/expense", expenseRouter);
     app.use("/api/dashboard", dashboardRouter);
     app.use("/api/ai", aiRouter);
+    app.use("/api/budgets", budgetRouter);
 
     app.get("/", (req, res) => res.send("API WORKING"));
 

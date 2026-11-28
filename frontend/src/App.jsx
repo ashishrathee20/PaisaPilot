@@ -14,6 +14,7 @@ import axios from "axios";
 import Income from "./pages/Income";
 import Expense from "./pages/Expense";
 import Profile from "./pages/Profile";
+import Budgets from "./pages/Budgets";
 import { API_ORIGIN as API_URL } from "./lib/api";
 
 
@@ -258,6 +259,8 @@ const App = () => {
               />
             }
           />
+
+          <Route path="/budgets" element={<Budgets />} />
 
           <Route
             path="/profile"
