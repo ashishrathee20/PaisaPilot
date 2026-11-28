@@ -29,7 +29,8 @@ The project is being developed incrementally towards a production-grade personal
 | Recurring payments, bills & EMIs, goals, net worth | ⏳ Planned | See roadmap |
 | Forecasting, advanced analytics, PDF reports | ⏳ Planned | See roadmap |
 | Dark mode, landing page, full UI redesign | ⏳ Planned | See roadmap |
-| Docker, deployment | ⏳ Planned | See roadmap |
+| Deployment config | ✅ Ready | Render Blueprint (API) + Vercel (frontend). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| Docker | ⏳ Planned | See roadmap |
 
 ---
 
@@ -266,6 +267,7 @@ The suite passes with `TZ=Asia/Kolkata` and `TZ=UTC`. No coverage percentage is 
 
 ## Project docs
 
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): deploy to Render + Vercel + MongoDB Atlas
 - [docs/ROADMAP.md](docs/ROADMAP.md): milestone plan and continuation checklist
 - [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md): how the implemented parts work and why
 - [backend/README.md](backend/README.md): MongoDB Atlas setup and troubleshooting

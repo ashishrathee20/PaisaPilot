@@ -1,0 +1,28 @@
+# Render Blueprint for the PaisaPilot API.
+# Render dashboard -> New -> Blueprint -> pick this repo. Values marked sync:false are
+# asked for during setup and are never stored in Git.
+services:
+  - type: web
+    name: paisapilot-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    # Production dependencies only (skips test tooling such as mongodb-memory-server).
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    # Ready = process up AND database connected; Render only routes traffic once this passes.
+    healthCheckPath: /api/ready
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: Asia/Kolkata
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
