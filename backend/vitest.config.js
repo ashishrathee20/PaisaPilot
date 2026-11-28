@@ -9,5 +9,12 @@ export default defineConfig({
         fileParallelism: false,
         testTimeout: 30_000,
         hookTimeout: 180_000, // first run downloads the MongoDB binary
+        coverage: {
+            provider: "v8",
+            include: ["**/*.js"],
+            // Entry point and one-off scripts are exercised by running the app, not unit tests.
+            exclude: ["tests/**", "scripts/**", "coverage/**", "*.config.js", "server.js"],
+            reporter: ["text-summary", "html"],
+        },
     },
 });
