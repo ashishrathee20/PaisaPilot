@@ -206,7 +206,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 | `TZ` | recommended in production | e.g. `Asia/Kolkata`, so week and month boundaries match your users |
 | `AI_PROVIDER` | no | `gemini` or `claude`; empty = Gemini if its key is set, else Claude |
 | `GEMINI_API_KEY` | no | Enables AI Help with Google Gemini (free key at aistudio.google.com/apikey) |
-| `GEMINI_MODEL` | no | Default `gemini-flash-latest` |
+| `GEMINI_MODEL` | no | Model, or comma-separated fallbacks tried in order when one is busy. Default `gemini-3.5-flash-lite,gemini-3.8-flash` (fast first, stronger as backup) |
 | `ANTHROPIC_API_KEY` | no | Enables AI Help with Claude (paid) |
 | `VITE_API_URL` (frontend) | no | Backend URL used at build time |
 

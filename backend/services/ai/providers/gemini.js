@@ -1,7 +1,10 @@
 import { ApiError, GoogleGenAI } from "@google/genai";
 import { AIProviderError } from "../errors.js";
+import { logger } from "../../../lib/logger.js";
 
 const REFUSAL_FINISH_REASONS = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]);
+// Errors where trying the next model in the list can help (overload, per-model quota, retired model).
+const TRY_NEXT_MODEL = new Set(["unavailable", "rate_limit", "config"]);
 
 function toProviderError(err) {
     if (err instanceof ApiError) {
@@ -18,33 +21,56 @@ function toProviderError(err) {
     return new AIProviderError("unavailable", `Could not reach Gemini: ${err?.message ?? err}`, err);
 }
 
+/**
+ * @param {{ apiKey: string, model: string }} options
+ *   model may be a comma-separated list, tried in order when a model is overloaded,
+ *   out of quota or retired, e.g. "gemini-3.8-flash,gemini-3.5-flash-lite".
+ */
 export function createGeminiProvider({ apiKey, model }) {
     const client = new GoogleGenAI({ apiKey, httpOptions: { timeout: 30_000 } });
+    const models = String(model)
+        .split(",")
+        .map((m) => m.trim())
+        .filter(Boolean);
+
+    async function callModel(name, { system, messages, maxOutputTokens }) {
+        let res;
+        try {
+            res = await client.models.generateContent({
+                model: name,
+                // Gemini calls the assistant role "model".
+                contents: messages.map((m) => ({
+                    role: m.role === "assistant" ? "model" : "user",
+                    parts: [{ text: m.content }],
+                })),
+                config: { systemInstruction: system, maxOutputTokens, temperature: 0.3 },
+            });
+        } catch (err) {
+            throw toProviderError(err);
+        }
+
+        if (res.promptFeedback?.blockReason) return { text: "", refused: true };
+        const finishReason = res.candidates?.[0]?.finishReason;
+        if (REFUSAL_FINISH_REASONS.has(finishReason)) return { text: "", refused: true };
+        return { text: (res.text ?? "").trim(), refused: false, truncated: finishReason === "MAX_TOKENS", model: name };
+    }
 
     return {
         name: "gemini",
-        model,
+        model: models.join(","),
         async chat({ system, messages, maxOutputTokens = 4096 }) {
-            let res;
-            try {
-                res = await client.models.generateContent({
-                    model,
-                    // Gemini calls the assistant role "model".
-                    contents: messages.map((m) => ({
-                        role: m.role === "assistant" ? "model" : "user",
-                        parts: [{ text: m.content }],
-                    })),
-                    config: { systemInstruction: system, maxOutputTokens, temperature: 0.3 },
-                });
-            } catch (err) {
-                throw toProviderError(err);
+            let lastError;
+            for (const [i, name] of models.entries()) {
+                try {
+                    return await callModel(name, { system, messages, maxOutputTokens });
+                } catch (err) {
+                    lastError = err;
+                    const hasNext = i < models.length - 1;
+                    if (!hasNext || !TRY_NEXT_MODEL.has(err.kind)) throw err;
+                    logger.warn({ model: name, kind: err.kind, next: models[i + 1] }, "Gemini model failed, trying next");
+                }
             }
-
-            if (res.promptFeedback?.blockReason) return { text: "", refused: true };
-            const finishReason = res.candidates?.[0]?.finishReason;
-            if (REFUSAL_FINISH_REASONS.has(finishReason)) return { text: "", refused: true };
-
-            return { text: (res.text ?? "").trim(), refused: false, truncated: finishReason === "MAX_TOKENS" };
+            throw lastError;
         },
     };
 }

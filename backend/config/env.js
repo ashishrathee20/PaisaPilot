@@ -24,7 +24,7 @@ const schema = z.object({
     // AI Help. Leave AI_PROVIDER unset to auto-pick: Gemini if its key is set, else Claude.
     AI_PROVIDER: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["gemini", "claude"]).optional()),
     GEMINI_API_KEY: z.string().optional(),
-    GEMINI_MODEL: z.preprocess((v) => (v ? v : undefined), z.string().default("gemini-flash-latest")),
+    GEMINI_MODEL: z.preprocess((v) => (v ? v : undefined), z.string().default("gemini-3.5-flash-lite,gemini-3.8-flash")),
     ANTHROPIC_API_KEY: z.string().optional(),
     CLAUDE_MODEL: z.preprocess((v) => (v ? v : undefined), z.string().default("claude-opus-5-5")),
 });
