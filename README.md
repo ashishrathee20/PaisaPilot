@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/ashishrathee20/PaisaPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/ashishrathee20/PaisaPilot/actions/workflows/ci.yml)
 
+**Live demo:** https://paisa-pilot-blond.vercel.app
+(the free backend sleeps when idle, so the first request can take up to a minute)
+
 A full-stack MERN application for tracking income and expenses, setting budgets, and understanding spending, with INR formatting and an optional AI assistant.
 
 The project is being developed incrementally towards a production-grade personal finance platform. This README describes **what is actually implemented today**. Planned work is listed separately in [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -29,7 +32,7 @@ The project is being developed incrementally towards a production-grade personal
 | Recurring payments, bills & EMIs, goals, net worth | ⏳ Planned | See roadmap |
 | Forecasting, advanced analytics, PDF reports | ⏳ Planned | See roadmap |
 | Dark mode, landing page, full UI redesign | ⏳ Planned | See roadmap |
-| Deployment config | ✅ Ready | Render Blueprint (API) + Vercel (frontend). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| Deployment | ✅ Live | Frontend on Vercel, API on Render, MongoDB Atlas. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Docker | ⏳ Planned | See roadmap |
 
 ---
