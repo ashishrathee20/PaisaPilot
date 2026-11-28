@@ -86,11 +86,12 @@ Periods are calendar weeks (starting Sunday) and months, computed at **local mid
 ### 9. How does the AI assistant access data safely?
 
 - The API key exists only on the server. The browser calls `/api/ai/chat` with its own JWT.
-- The server builds a summary of **that user's** transactions only (monthly totals, categories, the most recent 300 rows) and sends it with a system prompt that makes the assistant read-only. It cannot change data.
+- A provider interface (`services/ai/index.js`) exposes one `chat()` method. Gemini and Claude adapters translate it to each SDK and map their errors to a common `AIProviderError`, so the controller has no SDK code. Switching providers is a `.env` change.
+- The server builds a summary of **that user's** data only: 12 months of totals per month and category (in exact paise), current budget status, and the 60 most recent rows. That is data minimisation, which matters because Gemini's free tier may use prompts for training. It's sent with a system prompt that makes the assistant read-only, so it cannot change data.
 - Chat history from the client is sanitised: roles restricted, lengths capped, last 20 messages only. Requests are rate limited (30 per hour).
-- With no key configured, it returns 503 "not configured". It never fakes a reply, and a test checks this.
+- With no key configured, it returns 503 "not configured". It never fakes a reply. Tests inject a fake provider and assert that another user's rows never appear in the prompt.
 
-**Next steps** (roadmap): tool calling against deterministic analytics functions, so the model asks for exact figures instead of reading raw rows. Also a provider abstraction, and labelling answers as fact, estimate or advice.
+**Next steps** (roadmap): tool calling against deterministic analytics functions, so the model asks for exact figures instead of reading summaries, and labelling answers as fact, estimate or advice.
 
 ### 10. What did you find in the audit, and how did you prioritise?
 

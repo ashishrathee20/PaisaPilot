@@ -62,11 +62,12 @@ This file tracks progress against the full product specification (18 phases). It
 - [ ] Index review based on real query plans (`explain()`), with before/after timings
 
 ### M10: AI assistant v2
-- [ ] Provider interface (`services/ai/provider.js`) so the model can be swapped
+- [x] Provider interface (`services/ai/`) with Gemini (free) and Claude adapters
+- [x] Data minimisation: aggregates + budget status + 60 recent rows instead of raw history
 - [ ] Tool calling against deterministic analytics services (`get_spending`, `compare_periods`, `budget_status`) instead of sending raw transactions
 - [ ] Mark answers as calculated fact, estimate or recommendation, and show the source period
 - [ ] Per-user token budget, conversation storage with a retention setting
-- [ ] Tests with a mocked provider
+- [x] Tests with a mocked provider
 
 ### M11: Smart categorisation
 - [ ] Merchant → category rules (system and per-user), UPI description parser
@@ -115,7 +116,7 @@ This file tracks progress against the full product specification (18 phases). It
 | 4 Transactions | 🟡 CRUD validated and owner-scoped. Search, filters, pagination, import pending. |
 | 5 Budgets | ✅ Core done. Custom periods and rollover pending. |
 | 6 Analytics | 🟡 Dashboard and overview aggregation. Reports pending. |
-| 7 AI assistant | 🟡 Secure, read-only, rate limited. Tool calling and provider abstraction pending. |
+| 7 AI assistant | 🟡 Secure, read-only, rate limited, provider-agnostic (Gemini/Claude). Tool calling pending. |
 | 8 Categorisation | ⬜ |
 | 9 Forecasting | ⬜ |
 | 10 Import & OCR | ⬜ |
@@ -124,6 +125,6 @@ This file tracks progress against the full product specification (18 phases). It
 | 13 Indian features | 🟡 INR formatting. FY, UPI, GST and EMI pending. |
 | 14 Security | 🟡 Major issues fixed. Cookies, refresh tokens and reset pending. |
 | 15 Performance | 🟡 Indexes, compression, aggregation for budgets. Pagination and code splitting pending. |
-| 16 Testing | 🟡 Backend 44 tests + CI. Frontend and e2e pending. |
+| 16 Testing | 🟡 Backend 48 tests + CI. Frontend and e2e pending. |
 | 17 DevOps | 🟡 CI workflow, env validation, health checks. Docker and deploy pending. |
 | 18 Docs | 🟡 README, roadmap and interview guide. Screenshots and OpenAPI pending. |

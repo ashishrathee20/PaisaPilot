@@ -21,8 +21,28 @@ const schema = z.object({
     // Comma-separated list of browser origins allowed to call the API.
     CORS_ORIGINS: z.string().default("http://localhost:5173"),
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).optional(),
+    // AI Help. Leave AI_PROVIDER unset to auto-pick: Gemini if its key is set, else Claude.
+    AI_PROVIDER: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["gemini", "claude"]).optional()),
+    GEMINI_API_KEY: z.string().optional(),
+    GEMINI_MODEL: z.preprocess((v) => (v ? v : undefined), z.string().default("gemini-flash-latest")),
     ANTHROPIC_API_KEY: z.string().optional(),
+    CLAUDE_MODEL: z.preprocess((v) => (v ? v : undefined), z.string().default("claude-opus-5-5")),
 });
+
+const KEY_FOR = { gemini: "GEMINI_API_KEY", claude: "ANTHROPIC_API_KEY" };
+
+// Which AI provider is usable, or why none is.
+function resolveAI(d) {
+    const has = { gemini: Boolean(d.GEMINI_API_KEY?.trim()), claude: Boolean(d.ANTHROPIC_API_KEY?.trim()) };
+    if (d.AI_PROVIDER) {
+        return has[d.AI_PROVIDER]
+            ? { provider: d.AI_PROVIDER, missingKey: null }
+            : { provider: null, missingKey: KEY_FOR[d.AI_PROVIDER] };
+    }
+    if (has.gemini) return { provider: "gemini", missingKey: null };
+    if (has.claude) return { provider: "claude", missingKey: null };
+    return { provider: null, missingKey: "GEMINI_API_KEY" };
+}
 
 const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
@@ -44,5 +64,5 @@ export const env = Object.freeze({
     isProduction: data.NODE_ENV === "production",
     isTest: data.NODE_ENV === "test",
     corsOrigins: data.CORS_ORIGINS.split(",").map((o) => o.trim()).filter(Boolean),
-    aiEnabled: Boolean(data.ANTHROPIC_API_KEY),
+    ai: Object.freeze(resolveAI(data)),
 });

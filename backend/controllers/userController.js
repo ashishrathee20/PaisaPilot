@@ -45,7 +45,7 @@ export async function updateProfile(req, res) {
     const user = await User.findByIdAndUpdate(
         req.user._id,
         { name, email },
-        { new: true, runValidators: true, select: "name email" },
+        { returnDocument: "after", runValidators: true, select: "name email" },
     );
     res.json({ success: true, user });
 }

@@ -17,7 +17,7 @@ export function createTransactionService(Model) {
 
         async update(userId, id, data) {
             const doc = await Model.findOneAndUpdate({ _id: id, userId }, data, {
-                new: true,
+                returnDocument: "after",
                 runValidators: true,
             });
             if (!doc) throw notFound(`${Model.modelName === "income" ? "Income" : "Expense"} not found`);

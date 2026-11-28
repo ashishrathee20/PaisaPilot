@@ -6,6 +6,8 @@ process.env.NODE_ENV = "test";
 process.env.MONGO_URI = inject("mongoUri");
 process.env.JWT_SECRET = "test-secret-that-is-at-least-32-characters-long";
 process.env.ANTHROPIC_API_KEY = "";
+process.env.GEMINI_API_KEY = "";
+process.env.AI_PROVIDER = "";
 
 beforeAll(async () => {
     await mongoose.connect(process.env.MONGO_URI);

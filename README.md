@@ -19,8 +19,8 @@ The project is being developed incrementally towards a production-grade personal
 | Budgets | ✅ Implemented | Weekly or monthly, per category or overall; progress, daily allowance, alert thresholds, pace estimate, pause/resume/archive, suggestions from history |
 | Excel export | ✅ Implemented | Generated in memory per request |
 | INR formatting | ✅ Implemented | ₹ with Indian digit grouping (₹1,23,456) |
-| AI Help assistant | ✅ Implemented (optional) | Claude via a backend-only key; read-only; disabled cleanly when no key is set |
-| Automated tests | ✅ Implemented | 44 backend tests (unit + API + cross-user isolation) |
+| AI Help assistant | ✅ Implemented (optional) | Google Gemini (free tier) or Claude, chosen in `.env`; backend-only key; read-only; sees a 12-month summary and budget status; disabled cleanly when no key is set |
+| Automated tests | ✅ Implemented | 48 backend tests (unit + API + cross-user isolation + AI with a mocked provider) |
 | CI | ✅ Configured | GitHub Actions: backend tests, frontend lint and build. Not yet run on GitHub |
 | Accounts & wallets, transfers, refunds | ⏳ Planned | See roadmap |
 | CSV / bank statement import, receipt OCR | ⏳ Planned | See roadmap |
@@ -35,7 +35,7 @@ The project is being developed incrementally towards a production-grade personal
 
 **Frontend:** React 19, Vite, React Router, Tailwind CSS 4, Recharts, Framer Motion, Axios
 **Backend:** Node.js 20+, Express 5, Mongoose 9 (MongoDB), Zod, Pino, Helmet, express-rate-limit
-**AI:** Anthropic Claude via `@anthropic-ai/sdk` (optional)
+**AI:** provider layer over Google Gemini (`@google/genai`, free tier) and Anthropic Claude (`@anthropic-ai/sdk`), both optional
 **Testing:** Vitest, Supertest, mongodb-memory-server
 **Tooling:** ESLint, GitHub Actions
 
@@ -63,7 +63,7 @@ flowchart LR
     end
 
     DB[(MongoDB<br/>users · incomes · expenses · budgets)]
-    LLM[Claude API]
+    LLM[Gemini or Claude API]
 
     API -- HTTPS JSON --> MW
     SVC -- Mongoose, always scoped by userId --> DB
@@ -117,7 +117,7 @@ Indexes: `{userId, date}` and `{userId, category, date}` on incomes and expenses
 - **Ownership is enforced in queries, not handlers.** `findOneAndUpdate({ _id, userId })` means another user's ID simply returns 404. Tests try exactly this for every resource.
 - **Budget spending is never stored.** It is always aggregated from expense records, so budgets can't drift out of sync with transactions.
 - **Estimates are labelled and gated.** The budget pace projection only appears after 3 days of the period and is shown as an estimate. Comparisons with an empty previous period say "no data" instead of inventing a percentage.
-- **The AI is read-only and optional.** The key stays on the server, the model receives a summary of the user's own data only, and the feature reports "not configured" rather than returning fake answers.
+- **The AI is read-only, optional and swappable.** A small provider interface (`services/ai/`) hides the SDK, so Gemini and Claude are a `.env` switch. The key stays on the server. The model receives a 12-month aggregate summary, budget status and only the 60 most recent rows of the user's own data (data minimisation). The feature reports "not configured" rather than returning fake answers.
 - **Modular monolith.** One deployable with clear layers. Microservices would add operational cost with no benefit at this scale.
 
 ---
@@ -204,7 +204,10 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 | `PORT` | no | Default `4000` |
 | `NODE_ENV` | no | `development` / `production` |
 | `TZ` | recommended in production | e.g. `Asia/Kolkata`, so week and month boundaries match your users |
-| `ANTHROPIC_API_KEY` | no | Enables AI Help |
+| `AI_PROVIDER` | no | `gemini` or `claude`; empty = Gemini if its key is set, else Claude |
+| `GEMINI_API_KEY` | no | Enables AI Help with Google Gemini (free key at aistudio.google.com/apikey) |
+| `GEMINI_MODEL` | no | Default `gemini-flash-latest` |
+| `ANTHROPIC_API_KEY` | no | Enables AI Help with Claude (paid) |
 | `VITE_API_URL` (frontend) | no | Backend URL used at build time |
 
 The server validates these at startup and exits with a clear message if something is missing.
@@ -214,7 +217,7 @@ The server validates these at startup and exits with a clear message if somethin
 ## Testing
 
 ```bash
-cd backend && npm test        # 44 tests, in-memory MongoDB, never touches your real database
+cd backend && npm test        # 48 tests, in-memory MongoDB and a fake AI provider; no real database or AI calls
 cd frontend && npm run lint && npm run build
 ```
 
@@ -225,7 +228,8 @@ What the backend suite covers:
 - **Validation:** negative, zero and non-numeric amounts, blank fields, bad dates, unknown fields stripped, `userId` injection ignored.
 - **Money:** float-drift cases, paise rounding, overview totals.
 - **Budgets:** period boundaries, progress maths, thresholds, projections, concurrency (5 simultaneous creates → exactly 1 succeeds), suggestions.
-- **Platform:** health and readiness, security headers, CORS allowlist, JSON error format, AI "not configured" behaviour.
+- **Platform:** health and readiness, security headers, CORS allowlist, JSON error format.
+- **AI:** only the requesting user's data reaches the provider, exact paise totals, history sanitising, refusal and error mapping (with a fake provider).
 
 The suite passes with `TZ=Asia/Kolkata` and `TZ=UTC`. No coverage percentage is reported, because coverage tooling isn't set up yet.
 
@@ -241,6 +245,8 @@ The suite passes with `TZ=Asia/Kolkata` and `TZ=UTC`. No coverage percentage is 
 - Logs redact authorization headers, passwords and tokens.
 - Exports are built in memory per request, never written to shared disk.
 - `.env` is git-ignored. Only `.env.example` with placeholders is committed.
+
+**AI privacy:** on Gemini's free tier, Google may use prompts to improve its products. Use a paid tier (or Claude) for real users' data.
 
 **Known gaps** (tracked in the roadmap): tokens are stored in browser storage rather than HttpOnly cookies, there's no refresh-token rotation, password reset, or account deletion and data export yet, and `xlsx` has an advisory with no npm fix (this app only writes spreadsheets, never parses uploaded ones).
 
