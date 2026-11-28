@@ -1,5 +1,7 @@
 # PaisaPilot: AI-Powered Personal Finance Tracker
 
+[![CI](https://github.com/ashishrathee20/PaisaPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/ashishrathee20/PaisaPilot/actions/workflows/ci.yml)
+
 A full-stack MERN application for tracking income and expenses, setting budgets, and understanding spending, with INR formatting and an optional AI assistant.
 
 The project is being developed incrementally towards a production-grade personal finance platform. This README describes **what is actually implemented today**. Planned work is listed separately in [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -21,7 +23,7 @@ The project is being developed incrementally towards a production-grade personal
 | INR formatting | ✅ Implemented | ₹ with Indian digit grouping (₹1,23,456) |
 | AI Help assistant | ✅ Implemented (optional) | Google Gemini (free tier) or Claude, chosen in `.env`; backend-only key; read-only; sees a 12-month summary and budget status; disabled cleanly when no key is set |
 | Automated tests | ✅ Implemented | 48 backend tests (unit + API + cross-user isolation + AI with a mocked provider) |
-| CI | ✅ Configured | GitHub Actions: backend tests, frontend lint and build. Not yet run on GitHub |
+| CI | ✅ Passing | GitHub Actions runs backend tests and frontend lint + build on every push |
 | Accounts & wallets, transfers, refunds | ⏳ Planned | See roadmap |
 | CSV / bank statement import, receipt OCR | ⏳ Planned | See roadmap |
 | Recurring payments, bills & EMIs, goals, net worth | ⏳ Planned | See roadmap |

@@ -10,7 +10,7 @@ This file tracks progress against the full product specification (18 phases). It
 | M1 | Backend hardening: ownership checks, env config, validation, security middleware, logging, health checks, tests | `2613593` |
 | M2 | Frontend foundation: shared API config, session-login fix, real metrics, lint clean | `aae61bb` |
 | M3 | Budgets (backend aggregation + UI + tests) | `9ebdbeb` |
-| M4 | Dependency fixes, previous-period comparison fix, CI, docs | _this commit_ |
+| M4 | Dependency fixes, previous-period comparison fix, CI, docs | `ad62c63` |
 
 ### Bugs found and fixed during the audit
 
@@ -126,5 +126,5 @@ This file tracks progress against the full product specification (18 phases). It
 | 14 Security | 🟡 Major issues fixed. Cookies, refresh tokens and reset pending. |
 | 15 Performance | 🟡 Indexes, compression, aggregation for budgets. Pagination and code splitting pending. |
 | 16 Testing | 🟡 Backend 48 tests + CI. Frontend and e2e pending. |
-| 17 DevOps | 🟡 CI workflow, env validation, health checks. Docker and deploy pending. |
+| 17 DevOps | 🟡 CI passing on GitHub Actions, env validation, health checks. Docker and deploy pending. |
 | 18 Docs | 🟡 README, roadmap and interview guide. Screenshots and OpenAPI pending. |
