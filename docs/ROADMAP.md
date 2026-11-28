@@ -1,0 +1,129 @@
+# Roadmap & continuation checklist
+
+This file tracks progress against the full product specification (18 phases). It is kept honest: ✅ means implemented and tested, 🟡 means partly done, ⬜ means not started.
+
+## Completed milestones
+
+| # | Milestone | Commit |
+|---|---|---|
+| M0 | Git baseline, `.gitignore` for secrets and exports | `70742eb` |
+| M1 | Backend hardening: ownership checks, env config, validation, security middleware, logging, health checks, tests | `2613593` |
+| M2 | Frontend foundation: shared API config, session-login fix, real metrics, lint clean | `aae61bb` |
+| M3 | Budgets (backend aggregation + UI + tests) | `9ebdbeb` |
+| M4 | Dependency fixes, previous-period comparison fix, CI, docs | _this commit_ |
+
+### Bugs found and fixed during the audit
+
+- **Broken object-level authorization:** any logged-in user could delete any other user's income or expense by ID.
+- **Hardcoded JWT secret** (`'your_jwt_secret_here'`) in source, so anyone could forge tokens.
+- **Shared export file on disk:** concurrent downloads could serve one user's spreadsheet to another.
+- **Login without "Remember me" broke the app:** the token went to `sessionStorage`, but 6 files only read `localStorage`.
+- **Fake metrics:** a hardcoded "+12.5%" income change, and a "100% increase" whenever the previous period was empty.
+- **Previous-period comparison always empty:** the dashboard searched the current-period list for last period's data.
+- **Weekly range started at the current time of day,** not midnight, so earlier Sunday transactions were dropped.
+- **Floating-point totals,** e.g. `0.1 + 0.2 = 0.30000000000000004`.
+- **`Navbar` called an undefined `setUser`.**
+- **32 known dependency vulnerabilities reduced to 1** (`xlsx`, no npm fix available).
+
+---
+
+## Next milestones (recommended order)
+
+### M5: Transactions API v2 and money storage
+- [ ] `GET /api/transactions` with pagination, filters (date range, type, category, amount range) and text search; keep the old endpoints for compatibility
+- [ ] Migration script: add `amountPaise` (integer) alongside `amount`, backfill, then read from `amountPaise`. Idempotent and reversible.
+- [ ] Payment method, merchant and notes fields (optional, backward compatible)
+- [ ] Move dashboard figures to backend aggregation (`/api/analytics/summary`), and stop sending the full history to the browser
+- [ ] Fix the two remaining React-hook lint warnings
+
+### M6: CSV import & export
+- [ ] Upload (multer, size and type limits, content sniffing), column mapping UI, preview
+- [ ] Normalise dates and amounts, debit/credit columns, and UPI descriptions
+- [ ] Duplicate detection: fingerprint = hash(normalised merchant, date, amount, account) with a unique index. Re-importing the same file creates nothing.
+- [ ] Import summary with a rejected-rows report
+- [ ] Tests with fixture CSVs, including Indian bank formats
+
+### M7: Accounts, transfers, refunds
+- [ ] `Account` model (bank, cash, card, wallet) with opening balance
+- [ ] Unified `Transaction` model with `type: income | expense | transfer | refund`; migrate income and expense collections
+- [ ] Transfers excluded from income and expense totals. Use MongoDB transactions for two-sided writes (requires a replica set; Atlas has one).
+- [ ] Balance consistency tests
+
+### M8: Recurring payments, bills & EMIs
+- [ ] Recurrence rules (daily, weekly, monthly, yearly), pause/resume/cancel
+- [ ] Scheduled worker (BullMQ + Redis, or a cron worker for small deployments) with idempotency keys (`ruleId + occurrenceDate` unique index), so retries never duplicate
+- [ ] Upcoming-payments calendar, EMI amortisation calculator
+- [ ] Never mark an external payment as "paid" automatically. Generated entries are "expected" until confirmed.
+
+### M9: Analytics & reports
+- [ ] Aggregation endpoints: cash flow by month, category and merchant trends, MoM and YoY, largest expenses, recurring vs discretionary
+- [ ] Financial-year (April–March) reports
+- [ ] CSV and PDF report downloads
+- [ ] Index review based on real query plans (`explain()`), with before/after timings
+
+### M10: AI assistant v2
+- [ ] Provider interface (`services/ai/provider.js`) so the model can be swapped
+- [ ] Tool calling against deterministic analytics services (`get_spending`, `compare_periods`, `budget_status`) instead of sending raw transactions
+- [ ] Mark answers as calculated fact, estimate or recommendation, and show the source period
+- [ ] Per-user token budget, conversation storage with a retention setting
+- [ ] Tests with a mocked provider
+
+### M11: Smart categorisation
+- [ ] Merchant → category rules (system and per-user), UPI description parser
+- [ ] Learn from user corrections as user rules. Never override a category the user confirmed.
+- [ ] Optional LLM fallback returning `{ category, confidence, reason }`
+
+### M12: Forecasting
+- [ ] 30/60/90-day cash-flow projection: recurring obligations + moving-average discretionary spend, with an uncertainty band
+- [ ] "Not enough history" state, outlier handling, explained assumptions
+- [ ] Back-testing tests (predict a known month from earlier data)
+
+### M13: Goals, net worth, investments
+- [ ] Savings goals with contributions and an estimated completion date from the actual contribution rate
+- [ ] Assets and liabilities, monthly net-worth snapshots
+- [ ] Manually entered holdings (stocks, mutual funds, SIPs) with gain/loss. Market data only via a configured provider, with timestamps.
+
+### M14: Auth & security v2
+- [ ] HttpOnly, Secure, SameSite cookies with short-lived access tokens and rotating refresh tokens (revocation list), plus CSRF protection
+- [ ] Password reset via email (token hashed, single use, expiring)
+- [ ] Session/device list and "sign out everywhere"
+- [ ] Account deletion and full data export
+- [ ] Replace `xlsx` with SheetJS's CDN build (≥ 0.20.2) or `exceljs`
+
+### M15: UI/UX redesign
+- [ ] Separate the app shell from the dashboard. Today every page renders inside the dashboard's "Financial Overview" card.
+- [ ] Design tokens, dark mode with persistence, accessible components (focus states, labels, contrast)
+- [ ] Landing page and onboarding
+- [ ] Route-level code splitting (the main bundle is currently above 500 kB)
+- [ ] Frontend component tests (Vitest + Testing Library) and Playwright end-to-end tests (register → add transaction → create budget)
+
+### M16: DevOps & deployment
+- [ ] Dockerfiles (multi-stage) and `docker-compose.yml` (API, web, MongoDB, optional Redis)
+- [ ] OpenAPI spec + Swagger UI at `/api/docs`
+- [ ] Deploy: frontend on Vercel or Netlify, API on Render or Railway, MongoDB Atlas. Set `NODE_ENV=production`, `TZ`, `CORS_ORIGINS`.
+- [ ] Error monitoring hook (e.g. Sentry), backup and restore guide
+
+---
+
+## Phase coverage at a glance
+
+| Phase | Status |
+|---|---|
+| 1 Audit & architecture | 🟡 Layered backend, validation, errors, logging and health checks done. OpenAPI pending. |
+| 2 UI/UX redesign | 🟡 New brand, colours, logo and font. Full redesign pending. |
+| 3 Data model | 🟡 Indexes and validation added. Accounts, unified transactions and paise storage pending. |
+| 4 Transactions | 🟡 CRUD validated and owner-scoped. Search, filters, pagination, import pending. |
+| 5 Budgets | ✅ Core done. Custom periods and rollover pending. |
+| 6 Analytics | 🟡 Dashboard and overview aggregation. Reports pending. |
+| 7 AI assistant | 🟡 Secure, read-only, rate limited. Tool calling and provider abstraction pending. |
+| 8 Categorisation | ⬜ |
+| 9 Forecasting | ⬜ |
+| 10 Import & OCR | ⬜ |
+| 11 Recurring | ⬜ |
+| 12 Goals & net worth | ⬜ |
+| 13 Indian features | 🟡 INR formatting. FY, UPI, GST and EMI pending. |
+| 14 Security | 🟡 Major issues fixed. Cookies, refresh tokens and reset pending. |
+| 15 Performance | 🟡 Indexes, compression, aggregation for budgets. Pagination and code splitting pending. |
+| 16 Testing | 🟡 Backend 44 tests + CI. Frontend and e2e pending. |
+| 17 DevOps | 🟡 CI workflow, env validation, health checks. Docker and deploy pending. |
+| 18 Docs | 🟡 README, roadmap and interview guide. Screenshots and OpenAPI pending. |

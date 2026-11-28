@@ -75,6 +75,9 @@ const Dashboard = () => {
   //get refreshTransactions from the outlet context
   const {
     transactions: outletTransactions = [],
+    // Unfiltered list: `transactions` is already limited to the current time frame,
+    // so the previous period must be looked up in the full history.
+    allTransactions = outletTransactions,
     timeFrame = "monthly",
     setTimeFrame = () => {},
     refreshTransactions,
@@ -127,10 +130,10 @@ const Dashboard = () => {
 
   const prevFilteredTransactions = useMemo(
     () =>
-      (outletTransactions || []).filter((t) =>
+      (allTransactions || []).filter((t) =>
         isDateInRange(t.date, prevTimeFrameRange.start, prevTimeFrameRange.end),
       ),
-    [outletTransactions, prevTimeFrameRange],
+    [allTransactions, prevTimeFrameRange],
   );
 
   //calculate data

@@ -1,0 +1,263 @@
+# FinTrack: Expense Tracker & Personal Finance Dashboard
+
+A full-stack MERN application for tracking income and expenses, setting budgets, and understanding spending, with INR formatting and an optional AI assistant.
+
+The project is being developed incrementally towards a production-grade personal finance platform. This README describes **what is actually implemented today**. Planned work is listed separately in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+> Screenshots: _add `docs/screenshots/dashboard.png`, `budgets.png` and `login.png` here._
+
+---
+
+## Features
+
+| Area | Status | Notes |
+|---|---|---|
+| Registration, login, profile, password change | ✅ Implemented | bcrypt (cost 12), JWT (HS256) with expiry, generic login errors |
+| Income & expense tracking | ✅ Implemented | Add, edit, delete, categories, dates; validated server-side |
+| Dashboard | ✅ Implemented | Balance, 30-day income/expense, savings rate, category breakdown, charts, period comparisons |
+| Daily / weekly / monthly / yearly views | ✅ Implemented | Server-side date ranges, start at local midnight |
+| Budgets | ✅ Implemented | Weekly or monthly, per category or overall; progress, daily allowance, alert thresholds, pace estimate, pause/resume/archive, suggestions from history |
+| Excel export | ✅ Implemented | Generated in memory per request |
+| INR formatting | ✅ Implemented | ₹ with Indian digit grouping (₹1,23,456) |
+| AI Help assistant | ✅ Implemented (optional) | Claude via a backend-only key; read-only; disabled cleanly when no key is set |
+| Automated tests | ✅ Implemented | 44 backend tests (unit + API + cross-user isolation) |
+| CI | ✅ Configured | GitHub Actions: backend tests, frontend lint and build. Not yet run on GitHub |
+| Accounts & wallets, transfers, refunds | ⏳ Planned | See roadmap |
+| CSV / bank statement import, receipt OCR | ⏳ Planned | See roadmap |
+| Recurring payments, bills & EMIs, goals, net worth | ⏳ Planned | See roadmap |
+| Forecasting, advanced analytics, PDF reports | ⏳ Planned | See roadmap |
+| Dark mode, landing page, full UI redesign | ⏳ Planned | See roadmap |
+| Docker, deployment | ⏳ Planned | See roadmap |
+
+---
+
+## Tech stack
+
+**Frontend:** React 19, Vite, React Router, Tailwind CSS 4, Recharts, Framer Motion, Axios
+**Backend:** Node.js 20+, Express 5, Mongoose 9 (MongoDB), Zod, Pino, Helmet, express-rate-limit
+**AI:** Anthropic Claude via `@anthropic-ai/sdk` (optional)
+**Testing:** Vitest, Supertest, mongodb-memory-server
+**Tooling:** ESLint, GitHub Actions
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        UI[React SPA<br/>pages + components]
+        API[lib/api.js<br/>base URL, token, 401 handling]
+        UI --> API
+    end
+
+    subgraph Server["Express API (modular monolith)"]
+        MW[helmet · CORS allowlist · compression<br/>rate limits · pino logging]
+        AUTH[auth middleware<br/>JWT verify → req.user]
+        VAL[validate middleware<br/>zod → req.valid]
+        CTRL[controllers<br/>HTTP in/out only]
+        SVC[services<br/>business rules, money math]
+        ERR[central error handler]
+        MW --> AUTH --> VAL --> CTRL --> SVC
+        CTRL -.errors.-> ERR
+    end
+
+    DB[(MongoDB<br/>users · incomes · expenses · budgets)]
+    LLM[Claude API]
+
+    API -- HTTPS JSON --> MW
+    SVC -- Mongoose, always scoped by userId --> DB
+    SVC -- read-only financial summary --> LLM
+```
+
+**Request flow:** every private route passes through `auth` (verifies the JWT and loads the user), then `validate` (parses, coerces and strips unknown fields with Zod). Controllers stay thin and call services. Every service query includes `userId`, so ownership is enforced at the data-access layer, not by trusting IDs from the client.
+
+### Backend layout
+
+```
+backend/
+├── app.js                 # builds the Express app (no listen) → testable
+├── server.js              # connects DB, listens, graceful shutdown
+├── config/  env.js        # validated environment (fails fast on bad config)
+│            db.js
+├── lib/     logger.js     # pino, with secrets redacted
+│            errors.js     # AppError + helpers
+├── middleware/            # auth, validate, rateLimiters, errorHandler
+├── validators/            # zod schemas per resource
+├── models/                # mongoose schemas + indexes
+├── services/              # business logic (transactions, budgets)
+├── controllers/           # HTTP adapters
+├── routes/
+├── utils/   money.js      # integer-paise arithmetic
+│            dateFilter.js
+├── scripts/ dev-memory-server.js
+└── tests/                 # vitest + supertest + in-memory MongoDB
+```
+
+### Data model
+
+```mermaid
+erDiagram
+    USER ||--o{ INCOME : owns
+    USER ||--o{ EXPENSE : owns
+    USER ||--o{ BUDGET : owns
+    USER { ObjectId _id string name string email "unique" string password "bcrypt hash" }
+    INCOME { ObjectId userId string description number amount "rupees, 2dp" string category date date }
+    EXPENSE { ObjectId userId string description number amount "rupees, 2dp" string category date date }
+    BUDGET { ObjectId userId string category "null = overall" number amount string period "weekly|monthly" array alertThresholds string status "active|paused" bool archived }
+```
+
+Indexes: `{userId, date}` and `{userId, category, date}` on incomes and expenses. On budgets, a **partial unique index** on `{userId, period, category}` where `archived: false`, so there is one live budget per slot, enforced by the database even under concurrent requests.
+
+---
+
+## Key engineering decisions
+
+- **Money is computed in integer paise.** Amounts are stored as rupee numbers (kept for compatibility with existing data) but rounded to whole paise on input. Every sum, average and difference is done on integers, so `0.1 + 0.2` is exactly `0.3`. Moving storage to integer paise or `Decimal128` is on the roadmap.
+- **Ownership is enforced in queries, not handlers.** `findOneAndUpdate({ _id, userId })` means another user's ID simply returns 404. Tests try exactly this for every resource.
+- **Budget spending is never stored.** It is always aggregated from expense records, so budgets can't drift out of sync with transactions.
+- **Estimates are labelled and gated.** The budget pace projection only appears after 3 days of the period and is shown as an estimate. Comparisons with an empty previous period say "no data" instead of inventing a percentage.
+- **The AI is read-only and optional.** The key stays on the server, the model receives a summary of the user's own data only, and the feature reports "not configured" rather than returning fake answers.
+- **Modular monolith.** One deployable with clear layers. Microservices would add operational cost with no benefit at this scale.
+
+---
+
+## API
+
+All private routes need `Authorization: Bearer <token>`. Errors share one shape: `{ "success": false, "message": "...", "errors"?: [{ "field", "message" }] }`.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/health` | Liveness |
+| GET | `/api/ready` | Readiness (database connected) |
+| POST | `/api/user/register` | `{ name, email, password }` → `{ token, user }` |
+| POST | `/api/user/login` | `{ email, password }` → `{ token, user }` |
+| GET | `/api/user/me` | Current user |
+| PUT | `/api/user/profile` | `{ name, email }` |
+| PUT | `/api/user/password` | `{ currentPassword, newPassword }` |
+| POST | `/api/income/add` · `/api/expense/add` | `{ description, amount, category, date }` |
+| GET | `/api/income/get` · `/api/expense/get` | All of the user's records, newest first |
+| PUT | `/api/income/update/:id` · `/api/expense/update/:id` | Partial update |
+| DELETE | `/api/income/delete/:id` · `/api/expense/delete/:id` | Delete own record |
+| GET | `/api/income/overview?range=` · `/api/expense/overview?range=` | `daily` · `weekly` · `monthly` · `yearly` totals |
+| GET | `/api/income/downloadexcel` · `/api/expense/downloadexcel` | `.xlsx` export |
+| GET | `/api/dashboard` | Current-month summary and category breakdown |
+| GET | `/api/budgets?includeArchived=` | Budgets with computed progress |
+| POST | `/api/budgets` | `{ category \| null, amount, period?, name?, alertThresholds? }` |
+| PUT | `/api/budgets/:id` | `{ amount?, name?, alertThresholds? }` |
+| PATCH | `/api/budgets/:id/status` | `{ status: "active" \| "paused" }` |
+| DELETE | `/api/budgets/:id` | Archive (soft delete) |
+| GET | `/api/budgets/suggestions` | Suggested monthly limits from the last 3 complete months |
+| POST | `/api/ai/chat` | `{ messages: [{ role, content }] }` → `{ reply }` |
+
+Example budget response item:
+
+```json
+{
+  "_id": "…", "category": "Food", "amount": 6000, "period": "monthly",
+  "alertThresholds": [50, 75, 90, 100], "status": "active",
+  "progress": {
+    "spent": 5350, "remaining": 650, "percentUsed": 89.2,
+    "daysLeft": 3, "dailyAllowance": 216.66,
+    "projectedSpend": 5732.14, "projectedOverBy": 0,
+    "alertLevel": 75, "state": "warning"
+  }
+}
+```
+
+---
+
+## Getting started
+
+**Prerequisites:** Node.js 20+, and a MongoDB database (MongoDB Atlas free tier works; see [backend/README.md](backend/README.md)).
+
+```bash
+# 1. Backend
+cd backend
+cp .env.example .env          # then fill in MONGO_URI and JWT_SECRET
+npm install
+npm run dev                   # http://localhost:4000
+
+# 2. Frontend (new terminal)
+cd frontend
+cp .env.example .env          # optional: VITE_API_URL, defaults to http://localhost:4000
+npm install
+npm run dev                   # http://localhost:5173
+```
+
+Generate a JWT secret with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+**No database handy?** `node scripts/dev-memory-server.js` (in `backend/`) runs the API against a temporary in-memory MongoDB. Data disappears on exit.
+
+### Environment variables
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `MONGO_URI` | yes | MongoDB connection string |
+| `JWT_SECRET` | yes | ≥ 32 random characters |
+| `JWT_EXPIRES_IN` | no | Token lifetime, default `24h` |
+| `CORS_ORIGINS` | no | Comma-separated frontend origins, default `http://localhost:5173` |
+| `PORT` | no | Default `4000` |
+| `NODE_ENV` | no | `development` / `production` |
+| `TZ` | recommended in production | e.g. `Asia/Kolkata`, so week and month boundaries match your users |
+| `ANTHROPIC_API_KEY` | no | Enables AI Help |
+| `VITE_API_URL` (frontend) | no | Backend URL used at build time |
+
+The server validates these at startup and exits with a clear message if something is missing.
+
+---
+
+## Testing
+
+```bash
+cd backend && npm test        # 44 tests, in-memory MongoDB, never touches your real database
+cd frontend && npm run lint && npm run build
+```
+
+What the backend suite covers:
+
+- **Auth:** hashing, duplicate and invalid sign-ups, identical login errors, NoSQL-operator injection, forged and expired tokens, password change.
+- **Data isolation:** for income, expenses and budgets, a second user tries to read, update, delete and archive the first user's records by exact ID, and must get 404 with the data untouched.
+- **Validation:** negative, zero and non-numeric amounts, blank fields, bad dates, unknown fields stripped, `userId` injection ignored.
+- **Money:** float-drift cases, paise rounding, overview totals.
+- **Budgets:** period boundaries, progress maths, thresholds, projections, concurrency (5 simultaneous creates → exactly 1 succeeds), suggestions.
+- **Platform:** health and readiness, security headers, CORS allowlist, JSON error format, AI "not configured" behaviour.
+
+The suite passes with `TZ=Asia/Kolkata` and `TZ=UTC`. No coverage percentage is reported, because coverage tooling isn't set up yet.
+
+---
+
+## Security
+
+- Passwords hashed with bcrypt (cost 12). Login gives the same error for an unknown email and a wrong password.
+- JWT secret from the environment, HS256 only, with expiry. An expired token signs the user out on the client.
+- Every query is scoped to the authenticated user. Cross-user access is covered by tests.
+- Zod validation on every input. Mongo operators in input (e.g. `{ "$ne": null }`) are rejected.
+- Helmet security headers, CORS allowlist, request size limits, rate limits on auth (20 per 15 min), AI (30 per hour) and all API routes.
+- Logs redact authorization headers, passwords and tokens.
+- Exports are built in memory per request, never written to shared disk.
+- `.env` is git-ignored. Only `.env.example` with placeholders is committed.
+
+**Known gaps** (tracked in the roadmap): tokens are stored in browser storage rather than HttpOnly cookies, there's no refresh-token rotation, password reset, or account deletion and data export yet, and `xlsx` has an advisory with no npm fix (this app only writes spreadsheets, never parses uploaded ones).
+
+---
+
+## Known limitations
+
+- Amounts are stored as rupee numbers. All calculations are exact in paise, but storage migration to integer paise is pending.
+- A single currency (INR) and a single implicit account per user.
+- Week and month boundaries use the server's timezone (`TZ`). There is no per-user timezone yet.
+- The dashboard still computes some figures in the browser from the full transaction list. Moving these to backend aggregation with pagination is planned.
+- Two React-hook dependency lint warnings remain in `Dashboard.jsx` and `Expense.jsx`.
+
+---
+
+## Project docs
+
+- [docs/ROADMAP.md](docs/ROADMAP.md): milestone plan and continuation checklist
+- [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md): how the implemented parts work and why
+- [backend/README.md](backend/README.md): MongoDB Atlas setup and troubleshooting
