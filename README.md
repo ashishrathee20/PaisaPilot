@@ -3,6 +3,8 @@
 [![CI](https://github.com/ashishrathee20/PaisaPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/ashishrathee20/PaisaPilot/actions/workflows/ci.yml)
 
 **Live demo:** https://paisa-pilot-blond.vercel.app
+**Author:** Ashish Rathee · [Portfolio](https://portfolio-ochre-phi-rs0vmljfgq.vercel.app) · [LinkedIn](https://in.linkedin.com/in/ashish-rathee-4647943a3)
+
 (the free backend sleeps when idle, so the first request can take up to a minute)
 
 A full-stack MERN application for tracking income and expenses, setting budgets, and understanding spending, with INR formatting and an optional AI assistant.
