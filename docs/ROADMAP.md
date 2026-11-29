@@ -44,10 +44,10 @@ This file tracks progress against the full product specification (18 phases). It
 - [x] Tests with fixture CSVs, including Indian bank formats
 
 ### M7: Accounts, transfers, refunds
-- [ ] `Account` model (bank, cash, card, wallet) with opening balance
+- [x] `Account` model (bank, cash, card, wallet) with opening balance
 - [ ] Unified `Transaction` model with `type: income | expense | transfer | refund`; migrate income and expense collections
-- [ ] Transfers excluded from income and expense totals. Use MongoDB transactions for two-sided writes (requires a replica set; Atlas has one).
-- [ ] Balance consistency tests
+- [x] Transfers excluded from income and expense totals. Each transfer is one document, so it's atomic without a multi-document transaction.
+- [x] Balance consistency tests (total = opening + income − expenses)
 
 ### M8: Recurring payments, bills & EMIs
 - [x] Recurrence rules (daily, weekly, monthly, yearly), pause/resume/cancel
@@ -81,8 +81,8 @@ This file tracks progress against the full product specification (18 phases). It
 
 ### M13: Goals, net worth, investments
 - [x] Savings goals with contributions and an estimated completion date from the actual contribution rate
-- [ ] Assets and liabilities, monthly net-worth snapshots
-- [ ] Manually entered holdings (stocks, mutual funds, SIPs) with gain/loss. Market data only via a configured provider, with timestamps.
+- [x] Assets and liabilities, monthly net-worth snapshots
+- [x] Manually entered holdings with cost basis and gain/loss · [ ] market data via a configured provider
 
 ### M14: Auth & security v2
 - [ ] HttpOnly, Secure, SameSite cookies with short-lived access tokens and rotating refresh tokens (revocation list), plus CSRF protection
@@ -95,7 +95,7 @@ This file tracks progress against the full product specification (18 phases). It
 - [ ] Separate the app shell from the dashboard. Today every page renders inside the dashboard's "Financial Overview" card.
 - [x] Dark mode with persistence (palette remap + toggle)
 - [ ] Design tokens, accessible components (focus states, labels, contrast)
-- [ ] Landing page and onboarding
+- [x] Landing page · [ ] onboarding
 - [ ] Route-level code splitting (the main bundle is currently above 500 kB)
 - [ ] Frontend component tests (Vitest + Testing Library) and Playwright end-to-end tests (register → add transaction → create budget)
 

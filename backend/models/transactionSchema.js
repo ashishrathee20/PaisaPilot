@@ -17,6 +17,8 @@ export function buildTransactionSchema(type) {
             occurrenceDate: { type: Date },
             // Set only on CSV-imported entries: hash of (type, date, amount, description, ordinal).
             importFingerprint: { type: String },
+            // Optional; transactions without one belong to the user's default account.
+            accountId: { type: mongoose.Schema.Types.ObjectId, ref: "account" },
         },
         { timestamps: true },
     );

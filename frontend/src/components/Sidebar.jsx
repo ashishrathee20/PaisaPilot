@@ -17,12 +17,14 @@ import {
   ArrowUpDown,
   BarChart3,
   Landmark,
+  Wallet,
 } from "lucide-react";
 
 const MENU_ITEMS = [
   { text: "Dashboard", path: "/", icon: <Home size={20} /> },
   { text: "Income", path: "/income", icon: <ArrowUp size={20} /> },
   { text: "Expenses", path: "/expense", icon: <ArrowDown size={20} /> },
+  { text: "Accounts", path: "/accounts", icon: <Wallet size={20} /> },
   { text: "Insights", path: "/insights", icon: <BarChart3 size={20} /> },
   { text: "Budgets", path: "/budgets", icon: <Target size={20} /> },
   { text: "Recurring", path: "/recurring", icon: <Repeat size={20} /> },

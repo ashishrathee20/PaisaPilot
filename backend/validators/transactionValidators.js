@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { amount, date, shortText } from "./common.js";
+import { amount, date, objectId, shortText } from "./common.js";
 
 const fields = {
     description: shortText("Description", 200),
     amount,
     category: shortText("Category", 50),
     date,
+    accountId: objectId.nullable().optional(),
 };
 
 // Unknown keys (e.g. id, type, raw sent by the UI) are stripped, never stored.

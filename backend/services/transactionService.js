@@ -2,12 +2,14 @@ import XLSX from "xlsx";
 import getDateRange from "../utils/dateFilter.js";
 import { averageRupees, sumRupees } from "../utils/money.js";
 import { notFound } from "../lib/errors.js";
+import { assertOwnedAccount } from "./accountService.js";
 
 // Business logic shared by income and expenses.
 // Every query includes userId, so a user can only ever read or change their own records.
 export function createTransactionService(Model) {
     return {
-        create(userId, data) {
+        async create(userId, data) {
+            await assertOwnedAccount(userId, data.accountId); // can't tag another user's account
             return Model.create({ ...data, userId });
         },
 
@@ -16,6 +18,7 @@ export function createTransactionService(Model) {
         },
 
         async update(userId, id, data) {
+            await assertOwnedAccount(userId, data.accountId);
             const doc = await Model.findOneAndUpdate({ _id: id, userId }, data, {
                 returnDocument: "after",
                 runValidators: true,

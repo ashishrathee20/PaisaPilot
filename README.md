@@ -29,17 +29,19 @@ The project is being developed incrementally towards a production-grade personal
 | AI Help assistant | ✅ Implemented (optional) | Google Gemini (free tier) or Claude, chosen in `.env`; backend-only key; read-only; sees a 12-month summary and budget status; disabled cleanly when no key is set |
 | Automated tests | ✅ Implemented | 48 backend tests (unit + API + cross-user isolation + AI with a mocked provider) |
 | CI | ✅ Passing | GitHub Actions runs backend tests and frontend lint + build on every push |
-| Accounts & wallets, transfers, refunds | ⏳ Planned | See roadmap |
+| Accounts & transfers | ✅ Implemented | Bank/cash/card/wallet accounts with opening balances; transfers are single atomic documents and never income or spending; untagged transactions belong to the default account (no data migration needed); one default per user enforced by a partial unique index; ownership checked when tagging transactions |
+| Refunds | ⏳ Planned | See roadmap |
 | CSV / bank statement import | ✅ Implemented | Preview with auto-detected columns (debit/credit or signed amount, Dr/Cr), Indian date/amount formats, UPI narration cleanup, merchant-based categories, rejected-row report; re-importing is safe (per-user fingerprint unique index) |
-| Receipt OCR | ⏳ Planned | See roadmap |
+| Receipt scanning | ✅ Implemented | Photo → Gemini/Claude vision → validated JSON; totals reconciled in paise, dates/currency checked, warnings shown; user reviews before saving; images sniffed by magic bytes and never stored |
 | Recurring payments, bills & EMIs | ✅ Implemented | Daily/weekly/monthly/yearly rules generate entries when due (on read + hourly scheduler); idempotent via a unique (rule, occurrence) index; month-end clamping; pause skips the paused period; end dates for EMIs; monthly/yearly commitment totals |
 | Savings goals | ✅ Implemented | Targets, contributions, required monthly amount for a target date, completion estimate from recent pace (only with enough history) |
-| Net worth | ⏳ Planned | See roadmap |
+| Net worth | ✅ Implemented | Manually valued assets and liabilities, investment gain/loss, allocation, stale-value flags, monthly snapshots |
 | Reports | ✅ Implemented | CSV export (formula-injection safe) and PDF summary (totals, savings rate, categories, month by month, largest expenses) for any period, incl. Indian financial year |
 | Analytics | ✅ Implemented | Server-side aggregation: 12-month cash flow and savings rate, category trends, top merchants, weekday pattern, recurring vs discretionary, fair month-to-date comparison, year-over-year |
 | Forecasting | ✅ Implemented | 30/60/90-day balance projection: scheduled recurring items + median weekly everyday spending with a 20th–80th percentile range; needs real history; irregular income excluded; self back-test over the last 4 weeks |
 | Dark mode | ✅ Implemented | Toggle in the top bar; follows the system setting until you choose; no flash on load |
-| Landing page, full UI redesign | ⏳ Planned | See roadmap |
+| Landing page | ✅ Implemented | Public homepage for logged-out visitors with light/dark screenshots |
+| Full UI redesign | ⏳ Planned | See roadmap |
 | Deployment | ✅ Live | Frontend on Vercel, API on Render, MongoDB Atlas. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Docker | ✅ Implemented | `docker compose up --build` runs MongoDB + API + web; images built in CI |
 
@@ -173,6 +175,12 @@ All private routes need `Authorization: Bearer <token>`. Errors share one shape:
 | GET | `/api/reports/summary.pdf?from=&to=` | PDF summary report |
 | GET | `/api/analytics/overview?months=` | Cash flow, categories, merchants, comparisons (3–24 months) |
 | GET | `/api/analytics/forecast?horizon=` | 30, 60 or 90-day projection with range, components, assumptions and back-test |
+| POST | `/api/receipts/scan` | Multipart `image` (JPEG/PNG/WebP ≤ 5 MB) → extracted merchant, date, items, totals, warnings (nothing saved) |
+| GET · POST | `/api/networth` · `/api/networth/items` | Totals, allocation, history · add an asset or liability |
+| PUT · DELETE | `/api/networth/items/:id` | Update value (re-dates the valuation) · delete |
+| GET · POST | `/api/accounts` | Accounts with balances (creates the default account on first use) · add an account |
+| PUT · PATCH · DELETE | `/api/accounts/:id` · `/:id/default` · `/:id` | Edit · make default · archive |
+| GET · POST · DELETE | `/api/accounts/transfers[/:id]` | List · record · delete a transfer |
 | POST | `/api/ai/chat` | `{ messages: [{ role, content }] }` → `{ reply }` |
 
 Example budget response item:

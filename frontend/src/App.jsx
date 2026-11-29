@@ -21,6 +21,7 @@ import ImportExport from "./pages/ImportExport";
 import Insights from "./pages/Insights";
 import NetWorth from "./pages/NetWorth";
 import Landing from "./pages/Landing";
+import Accounts from "./pages/Accounts";
 import { API_ORIGIN as API_URL } from "./lib/api";
 
 
@@ -273,6 +274,7 @@ const App = () => {
           <Route path="/import" element={<ImportExport />} />
           <Route path="/insights" element={<Insights />} />
           <Route path="/networth" element={<NetWorth />} />
+          <Route path="/accounts" element={<Accounts />} />
 
           <Route
             path="/profile"
