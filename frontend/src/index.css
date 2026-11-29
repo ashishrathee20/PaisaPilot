@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Class-based dark mode (html.dark), toggled from the navbar. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -64,3 +67,60 @@ body {
 .lobster-regular {
     font-family: "Plus Jakarta Sans", sans-serif;
 }
+
+/* ------------------------------------------------------------------ dark theme
+   The app's components use Tailwind's gray scale, white cards and soft colour tints.
+   Instead of adding dark: variants to thousands of classes, the dark theme remaps
+   those palette variables in one place:
+   - grays are mirrored (gray-50 <-> gray-900), so text and backgrounds flip together
+   - white card backgrounds become dark surfaces (text-white on buttons is untouched)
+   - pale tints (-50/-100/-200) become deep tints
+   - coloured text (-600/-700/-800) is lightened so it stays readable */
+.dark {
+    color-scheme: dark;
+    --color-gray-50: #0d0f15;
+    --color-gray-100: #171a23;
+    --color-gray-200: #252a36;
+    --color-gray-300: #343a49;
+    --color-gray-400: #5f6677;
+    --color-gray-500: #8e96a8;
+    --color-gray-600: #a9b0c0;
+    --color-gray-700: #c5cad5;
+    --color-gray-800: #dde1e8;
+    --color-gray-900: #eef0f4;
+    --color-slate-900: #eef0f4;
+
+    --color-indigo-50: #1b1a35;  --color-indigo-100: #24224a; --color-indigo-200: #302d63;
+    --color-violet-50: #1f1735;  --color-violet-100: #2a1f4a;
+    --color-purple-50: #1f1735;  --color-purple-100: #2a1f4a;
+    --color-blue-50: #0f1b2e;    --color-blue-100: #142540;
+    --color-rose-50: #2a1219;    --color-rose-100: #3a1722;   --color-rose-200: #4d1d2c;
+    --color-red-50: #2a1214;     --color-red-100: #3a171b;    --color-red-200: #4d1d22;
+    --color-green-50: #0f2219;   --color-green-100: #133026;
+    --color-emerald-50: #0f2219;
+    --color-amber-50: #261c0c;   --color-amber-100: #33260f;  --color-amber-200: #45320f;
+    --color-yellow-50: #262009;  --color-yellow-100: #332b0c;
+}
+
+.dark body { background-color: var(--color-gray-50); color: var(--color-gray-900); }
+.dark .bg-white, .dark .via-white { --tw-gradient-via: #12151d; background-color: #12151d; }
+.dark .modal { background: #12151d; }
+.dark input, .dark select, .dark textarea { color: var(--color-gray-900); }
+.dark input::placeholder, .dark textarea::placeholder { color: var(--color-gray-400); }
+.dark .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); }
+
+/* Lighter text shades for readability on dark surfaces */
+.dark .text-indigo-600 { color: #818cf8; }  .dark .text-indigo-700 { color: #a5b4fc; }  .dark .text-indigo-800 { color: #c7d2fe; }
+.dark .text-violet-600 { color: #a78bfa; }  .dark .text-violet-700 { color: #c4b5fd; }
+.dark .text-purple-600 { color: #c084fc; }  .dark .text-purple-700 { color: #d8b4fe; }
+.dark .text-blue-600 { color: #60a5fa; }    .dark .text-blue-700 { color: #93c5fd; }
+.dark .text-rose-600 { color: #fb7185; }    .dark .text-rose-700 { color: #fda4af; }    .dark .text-rose-800 { color: #fecdd3; }
+.dark .text-red-600 { color: #f87171; }     .dark .text-red-700 { color: #fca5a5; }
+.dark .text-green-600 { color: #4ade80; }   .dark .text-green-700 { color: #86efac; }   .dark .text-green-800 { color: #bbf7d0; }
+.dark .text-emerald-600 { color: #34d399; } .dark .text-emerald-700 { color: #6ee7b7; }
+.dark .text-amber-600 { color: #fbbf24; }   .dark .text-amber-700 { color: #fcd34d; }   .dark .text-amber-800 { color: #fde68a; }
+
+/* Recharts sets tooltip colours inline */
+.dark .recharts-default-tooltip { background-color: #171a23 !important; border-color: #343a49 !important; }
+.dark .recharts-tooltip-label, .dark .recharts-default-tooltip { color: #eef0f4 !important; }
+.dark .recharts-cartesian-grid line { stroke: #252a36; }

@@ -12,6 +12,15 @@
       rel="stylesheet"
     />
     <title>PaisaPilot · Personal Finance</title>
+    <script>
+      // Apply the saved theme (or the system preference) before the page paints.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("theme"); } catch (e) {}
+        if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        if (t === "dark") { document.documentElement.classList.add("dark"); document.documentElement.style.colorScheme = "dark"; }
+      })();
+    </script>
     <meta name="description" content="Track income, expenses and budgets in rupees, with an AI finance assistant." />
   </head>
   <body>

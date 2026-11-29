@@ -93,13 +93,14 @@ This file tracks progress against the full product specification (18 phases). It
 
 ### M15: UI/UX redesign
 - [ ] Separate the app shell from the dashboard. Today every page renders inside the dashboard's "Financial Overview" card.
-- [ ] Design tokens, dark mode with persistence, accessible components (focus states, labels, contrast)
+- [x] Dark mode with persistence (palette remap + toggle)
+- [ ] Design tokens, accessible components (focus states, labels, contrast)
 - [ ] Landing page and onboarding
 - [ ] Route-level code splitting (the main bundle is currently above 500 kB)
 - [ ] Frontend component tests (Vitest + Testing Library) and Playwright end-to-end tests (register → add transaction → create budget)
 
 ### M16: DevOps & deployment
-- [ ] Dockerfiles (multi-stage) and `docker-compose.yml` (API, web, MongoDB, optional Redis)
+- [x] Dockerfiles (API; multi-stage web with Nginx) and `docker-compose.yml` (MongoDB, API, web), built in CI
 - [ ] OpenAPI spec + Swagger UI at `/api/docs`
 - [ ] Deploy: frontend on Vercel or Netlify, API on Render or Railway, MongoDB Atlas. Set `NODE_ENV=production`, `TZ`, `CORS_ORIGINS`.
 - [ ] Error monitoring hook (e.g. Sentry), backup and restore guide

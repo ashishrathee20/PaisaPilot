@@ -33,9 +33,10 @@ The project is being developed incrementally towards a production-grade personal
 | CSV / bank statement import, receipt OCR | ⏳ Planned | See roadmap |
 | Recurring payments, bills & EMIs, goals, net worth | ⏳ Planned | See roadmap |
 | Forecasting, advanced analytics, PDF reports | ⏳ Planned | See roadmap |
-| Dark mode, landing page, full UI redesign | ⏳ Planned | See roadmap |
+| Dark mode | ✅ Implemented | Toggle in the top bar; follows the system setting until you choose; no flash on load |
+| Landing page, full UI redesign | ⏳ Planned | See roadmap |
 | Deployment | ✅ Live | Frontend on Vercel, API on Render, MongoDB Atlas. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
-| Docker | ⏳ Planned | See roadmap |
+| Docker | ✅ Implemented | `docker compose up --build` runs MongoDB + API + web; images built in CI |
 
 ---
 
@@ -200,6 +201,15 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
 **No database handy?** `node scripts/dev-memory-server.js` (in `backend/`) runs the API against a temporary in-memory MongoDB. Data disappears on exit.
+
+### With Docker
+
+```bash
+docker compose up --build      # web on http://localhost:8080, API on http://localhost:4000
+docker compose down -v         # stop and delete the local database volume
+```
+
+The stack is MongoDB 7, the API (non-root Node 20 image with a health check) and the web app (static build served by Nginx with SPA fallback). Ports clash with a local dev server? Use `API_PORT=4400 WEB_PORT=8480 docker compose up --build`. Add `GEMINI_API_KEY=...` to a `.env` file beside `docker-compose.yml` to enable AI Help.
 
 ### Environment variables
 

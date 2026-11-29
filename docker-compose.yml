@@ -1,0 +1,51 @@
+# Run the whole stack locally:   docker compose up --build
+#   Web:  http://localhost:8080
+#   API:  http://localhost:4000  (health: /api/health, readiness: /api/ready)
+# Ports already in use? e.g.  API_PORT=4400 WEB_PORT=8480 docker compose up --build
+# Data lives in the "mongo-data" volume; `docker compose down -v` wipes it.
+#
+# Optional: put GEMINI_API_KEY=... in a .env file next to this one to enable AI Help.
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      TZ: Asia/Kolkata
+      MONGO_URI: mongodb://mongo:27017/paisapilot
+      # Local development only. Set a real secret in production.
+      JWT_SECRET: ${JWT_SECRET:-local-docker-dev-secret-change-me-0123456789}
+      CORS_ORIGINS: http://localhost:${WEB_PORT:-8080}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "${API_PORT:-4000}:4000"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:${API_PORT:-4000}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  mongo-data:

@@ -5,6 +5,7 @@ import { ChevronDown, LogOut, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API_BASE, getToken } from "../lib/api";
+import ThemeToggle from "./ThemeToggle";
 
 const BASE_URL = API_BASE;
 
@@ -78,6 +79,8 @@ const Navbar = ({ user: propUser, onLogout }) => {
           </span>
         </div>
 
+        <div className="flex items-center gap-1 sm:gap-2">
+        <ThemeToggle />
         {/* if the user is present */}
         {user && (
           <div className={navbarStyles.userContainer} ref={menuRef}>
@@ -144,6 +147,7 @@ const Navbar = ({ user: propUser, onLogout }) => {
             )}
           </div>
         )}
+        </div>
       </div>
     </header>
   );
