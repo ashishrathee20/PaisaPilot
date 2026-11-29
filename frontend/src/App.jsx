@@ -19,6 +19,7 @@ import Recurring from "./pages/Recurring";
 import Goals from "./pages/Goals";
 import ImportExport from "./pages/ImportExport";
 import Insights from "./pages/Insights";
+import NetWorth from "./pages/NetWorth";
 import { API_ORIGIN as API_URL } from "./lib/api";
 
 
@@ -269,6 +270,7 @@ const App = () => {
           <Route path="/goals" element={<Goals />} />
           <Route path="/import" element={<ImportExport />} />
           <Route path="/insights" element={<Insights />} />
+          <Route path="/networth" element={<NetWorth />} />
 
           <Route
             path="/profile"

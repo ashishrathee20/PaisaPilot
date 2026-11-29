@@ -21,6 +21,7 @@ import importRouter from "./routes/importRoute.js";
 import reportRouter from "./routes/reportRoute.js";
 import analyticsRouter from "./routes/analyticsRoute.js";
 import receiptRouter from "./routes/receiptRoute.js";
+import netWorthRouter from "./routes/netWorthRoute.js";
 
 // Builds the Express app without connecting to the database or listening,
 // so tests can exercise it with supertest against an in-memory MongoDB.
@@ -72,6 +73,7 @@ export function createApp() {
     app.use("/api/reports", reportRouter);
     app.use("/api/analytics", analyticsRouter);
     app.use("/api/receipts", receiptRouter);
+    app.use("/api/networth", netWorthRouter);
 
     app.get("/", (req, res) => res.send("API WORKING"));
 
