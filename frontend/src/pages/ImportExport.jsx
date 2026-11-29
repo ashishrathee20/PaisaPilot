@@ -3,6 +3,7 @@ import axios from "axios";
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, FileText, Loader2, RefreshCw, Upload } from "lucide-react";
 import { API_BASE, authHeaders } from "../lib/api";
 import { formatINR, localISODate } from "../lib/format";
+import ReceiptScanner from "../components/ReceiptScanner";
 
 const errMsg = (e, f) => e?.response?.data?.message || f;
 const isoDay = localISODate;
@@ -274,8 +275,9 @@ export default function ImportExport() {
     <div className="space-y-5">
       <div>
         <h2 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">Import & export</h2>
-        <p className="text-sm text-gray-500">Bring in bank statements and download your data or a summary report.</p>
+        <p className="text-sm text-gray-500">Scan receipts, bring in bank statements, and download your data or a summary report.</p>
       </div>
+      <ReceiptScanner />
       <ImportSection />
       <ExportSection />
     </div>

@@ -33,18 +33,10 @@ export function createGeminiProvider({ apiKey, model }) {
         .map((m) => m.trim())
         .filter(Boolean);
 
-    async function callModel(name, { system, messages, maxOutputTokens }) {
+    async function callModel(name, { contents, config }) {
         let res;
         try {
-            res = await client.models.generateContent({
-                model: name,
-                // Gemini calls the assistant role "model".
-                contents: messages.map((m) => ({
-                    role: m.role === "assistant" ? "model" : "user",
-                    parts: [{ text: m.content }],
-                })),
-                config: { systemInstruction: system, maxOutputTokens, temperature: 0.3 },
-            });
+            res = await client.models.generateContent({ model: name, contents, config });
         } catch (err) {
             throw toProviderError(err);
         }
@@ -55,22 +47,41 @@ export function createGeminiProvider({ apiKey, model }) {
         return { text: (res.text ?? "").trim(), refused: false, truncated: finishReason === "MAX_TOKENS", model: name };
     }
 
+    // Try each configured model in order until one succeeds.
+    async function withFallback(request) {
+        let lastError;
+        for (const [i, name] of models.entries()) {
+            try {
+                return await callModel(name, request);
+            } catch (err) {
+                lastError = err;
+                const hasNext = i < models.length - 1;
+                if (!hasNext || !TRY_NEXT_MODEL.has(err.kind)) throw err;
+                logger.warn({ model: name, kind: err.kind, next: models[i + 1] }, "Gemini model failed, trying next");
+            }
+        }
+        throw lastError;
+    }
+
     return {
         name: "gemini",
         model: models.join(","),
-        async chat({ system, messages, maxOutputTokens = 4096 }) {
-            let lastError;
-            for (const [i, name] of models.entries()) {
-                try {
-                    return await callModel(name, { system, messages, maxOutputTokens });
-                } catch (err) {
-                    lastError = err;
-                    const hasNext = i < models.length - 1;
-                    if (!hasNext || !TRY_NEXT_MODEL.has(err.kind)) throw err;
-                    logger.warn({ model: name, kind: err.kind, next: models[i + 1] }, "Gemini model failed, trying next");
-                }
-            }
-            throw lastError;
+        chat({ system, messages, maxOutputTokens = 4096 }) {
+            return withFallback({
+                // Gemini calls the assistant role "model".
+                contents: messages.map((m) => ({
+                    role: m.role === "assistant" ? "model" : "user",
+                    parts: [{ text: m.content }],
+                })),
+                config: { systemInstruction: system, maxOutputTokens, temperature: 0.3 },
+            });
+        },
+        // Image + instructions -> JSON text (used for receipt scanning).
+        extractJson({ prompt, image, maxOutputTokens = 2048 }) {
+            return withFallback({
+                contents: [{ role: "user", parts: [{ inlineData: { mimeType: image.mimeType, data: image.data } }, { text: prompt }] }],
+                config: { responseMimeType: "application/json", temperature: 0, maxOutputTokens },
+            });
         },
     };
 }

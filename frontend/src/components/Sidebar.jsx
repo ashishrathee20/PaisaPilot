@@ -26,7 +26,7 @@ const MENU_ITEMS = [
   { text: "Budgets", path: "/budgets", icon: <Target size={20} /> },
   { text: "Recurring", path: "/recurring", icon: <Repeat size={20} /> },
   { text: "Goals", path: "/goals", icon: <PiggyBank size={20} /> },
-  { text: "Import & Export", path: "/import", icon: <ArrowUpDown size={20} /> },
+  { text: "Scan & Import", path: "/import", icon: <ArrowUpDown size={20} /> },
   { text: "Profile", path: "/profile", icon: <User size={20} /> },
 ];
 
