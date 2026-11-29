@@ -14,6 +14,7 @@ import {
   Target,
   X,
 } from "lucide-react";
+import { Dialog } from "../components/ui";
 import { API_BASE, authHeaders } from "../lib/api";
 import { formatINR } from "../lib/format";
 
@@ -33,8 +34,8 @@ const THRESHOLD_OPTIONS = [50, 75, 90, 100];
 const STATE_STYLES = {
   on_track: { bar: "bg-indigo-500", chip: "bg-indigo-50 text-indigo-700", label: "On track" },
   warning: { bar: "bg-amber-500", chip: "bg-amber-50 text-amber-700", label: "Close to limit" },
-  exceeded: { bar: "bg-rose-500", chip: "bg-rose-50 text-rose-700", label: "Over budget" },
-  paused: { bar: "bg-gray-400", chip: "bg-gray-100 text-gray-600", label: "Paused" },
+  exceeded: { bar: "bg-rose-500", chip: "bg-rose-50 text-negative", label: "Over budget" },
+  paused: { bar: "bg-gray-400", chip: "bg-surface-2 text-ink-2", label: "Paused" },
 };
 
 const budgetTitle = (b) => b.name || (b.category ? b.category : "All expenses");
@@ -57,7 +58,7 @@ function ProgressBar({ percent, state, thresholds }) {
   const style = STATE_STYLES[state] ?? STATE_STYLES.on_track;
   return (
     <div
-      className="relative h-2.5 w-full rounded-full bg-gray-100 overflow-hidden"
+      className="relative h-2.5 w-full rounded-full bg-surface-2 overflow-hidden"
       role="progressbar"
       aria-valuenow={Math.round(percent)}
       aria-valuemin={0}
@@ -87,13 +88,13 @@ function BudgetCard({ budget, onEdit, onToggle, onArchive, busy }) {
   const word = periodWord(budget.period);
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-4 md:p-5 shadow-sm hover:shadow-md transition-shadow">
+    <div className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)] p-4 md:p-5 transition-shadow hover:shadow-[var(--shadow-pop)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-semibold text-gray-900 truncate" title={budgetTitle(budget)}>
+          <h3 className="font-semibold text-ink truncate" title={budgetTitle(budget)}>
             {budgetTitle(budget)}
           </h3>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-ink-3 mt-0.5">
             {budget.period === "weekly" ? "Weekly" : "Monthly"} ·{" "}
             {budget.category ? "Category budget" : "Overall budget"}
           </p>
@@ -104,13 +105,13 @@ function BudgetCard({ budget, onEdit, onToggle, onArchive, busy }) {
       </div>
 
       <div className="mt-4 flex items-baseline justify-between gap-2">
-        <p className="text-xl font-bold text-gray-900">{formatINR(p.spent)}</p>
-        <p className="text-sm text-gray-500">of {formatINR(budget.amount)}</p>
+        <p className="text-xl font-bold text-ink">{formatINR(p.spent)}</p>
+        <p className="text-sm text-ink-3">of {formatINR(budget.amount)}</p>
       </div>
       <div className="mt-2">
         <ProgressBar percent={p.percentUsed} state={p.state} thresholds={budget.alertThresholds} />
       </div>
-      <div className="mt-2 flex justify-between text-xs text-gray-500">
+      <div className="mt-2 flex justify-between text-xs text-ink-3">
         <span>{p.percentUsed}% used</span>
         <span>
           {p.daysLeft} day{p.daysLeft === 1 ? "" : "s"} left
@@ -119,7 +120,7 @@ function BudgetCard({ budget, onEdit, onToggle, onArchive, busy }) {
 
       <div className="mt-4 space-y-1.5 text-sm">
         {p.remaining >= 0 ? (
-          <p className="text-gray-700">
+          <p className="text-ink-2">
             <span className="font-medium">{formatINR(p.remaining)}</span> left this {word}
             {p.state !== "paused" && p.remaining > 0 && (
               <>
@@ -128,34 +129,34 @@ function BudgetCard({ budget, onEdit, onToggle, onArchive, busy }) {
             )}
           </p>
         ) : (
-          <p className="text-rose-700 font-medium">
+          <p className="text-negative font-medium">
             {formatINR(Math.abs(p.remaining))} over budget
           </p>
         )}
         {p.projectedSpend !== null && p.state !== "paused" && (
-          <p className={p.projectedOverBy > 0 ? "text-amber-700" : "text-gray-500"}>
+          <p className={p.projectedOverBy > 0 ? "text-amber-700" : "text-ink-3"}>
             Estimate: at this pace you'll spend {formatINR(p.projectedSpend)} by the end of the{" "}
             {word}
             {p.projectedOverBy > 0 && <> ({formatINR(p.projectedOverBy)} over)</>}.
           </p>
         )}
         {p.transactionCount === 0 && (
-          <p className="text-gray-400 text-xs">No matching expenses yet this {word}.</p>
+          <p className="text-ink-3 text-xs">No matching expenses yet this {word}.</p>
         )}
       </div>
 
-      <div className="mt-4 pt-3 border-t border-gray-100 flex flex-wrap items-center gap-1">
+      <div className="mt-4 pt-3 border-t border-line flex flex-wrap items-center gap-1">
         <button
           onClick={() => onEdit(budget)}
           disabled={busy}
-          className="flex items-center gap-1.5 text-sm text-gray-600 hover:text-indigo-700 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50"
+          className="flex items-center gap-1.5 text-sm text-ink-2 hover:text-indigo-700 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50"
         >
           <Pencil className="w-4 h-4" /> Edit
         </button>
         <button
           onClick={() => onToggle(budget)}
           disabled={busy}
-          className="flex items-center gap-1.5 text-sm text-gray-600 hover:text-indigo-700 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50"
+          className="flex items-center gap-1.5 text-sm text-ink-2 hover:text-indigo-700 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50"
         >
           {budget.status === "paused" ? (
             <>
@@ -170,7 +171,7 @@ function BudgetCard({ budget, onEdit, onToggle, onArchive, busy }) {
         <button
           onClick={() => onArchive(budget)}
           disabled={busy}
-          className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50"
+          className="flex items-center gap-1.5 text-sm text-ink-3 hover:text-negative hover:bg-rose-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50"
         >
           <Archive className="w-4 h-4" /> Archive
         </button>
@@ -229,33 +230,17 @@ function BudgetForm({ initial, existing, onCancel, onSaved }) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4"
-      onClick={onCancel}
-    >
-      <form
-        onSubmit={submit}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-5 space-y-4"
-        aria-labelledby="budget-form-title"
-      >
-        <div className="flex items-center justify-between">
-          <h2 id="budget-form-title" className="text-lg font-semibold text-gray-900">
-            {isEdit ? `Edit ${budgetTitle(initial)}` : "New budget"}
-          </h2>
-          <button type="button" onClick={onCancel} aria-label="Close" className="p-1.5 rounded-lg hover:bg-gray-100">
-            <X className="w-5 h-5 text-gray-500" />
-          </button>
-        </div>
+    <Dialog open onClose={onCancel} title={<>{isEdit ? `Edit ${budgetTitle(initial)}` : "New budget"}</>}>
+      <form onSubmit={submit} className="space-y-4">
 
         {!isEdit && (
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-sm font-medium text-gray-700">Category</span>
+              <span className="text-sm font-medium text-ink-2">Category</span>
               <select
                 value={form.category ?? ""}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="mt-1 w-full rounded-xl border border-line-strong px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="">All expenses</option>
                 {CATEGORIES.map((c) => (
@@ -266,11 +251,11 @@ function BudgetForm({ initial, existing, onCancel, onSaved }) {
               </select>
             </label>
             <label className="block">
-              <span className="text-sm font-medium text-gray-700">Period</span>
+              <span className="text-sm font-medium text-ink-2">Period</span>
               <select
                 value={form.period}
                 onChange={(e) => setForm({ ...form, period: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="mt-1 w-full rounded-xl border border-line-strong px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="monthly">Monthly</option>
                 <option value="weekly">Weekly</option>
@@ -280,7 +265,7 @@ function BudgetForm({ initial, existing, onCancel, onSaved }) {
         )}
 
         <label className="block">
-          <span className="text-sm font-medium text-gray-700">Limit (₹)</span>
+          <span className="text-sm font-medium text-ink-2">Limit (₹)</span>
           <input
             type="number"
             inputMode="decimal"
@@ -290,13 +275,13 @@ function BudgetForm({ initial, existing, onCancel, onSaved }) {
             value={form.amount}
             onChange={(e) => setForm({ ...form, amount: e.target.value })}
             placeholder="e.g. 8000"
-            className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="mt-1 w-full rounded-xl border border-line-strong px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </label>
 
         <label className="block">
-          <span className="text-sm font-medium text-gray-700">
-            Name <span className="font-normal text-gray-400">(optional)</span>
+          <span className="text-sm font-medium text-ink-2">
+            Name <span className="font-normal text-ink-3">(optional)</span>
           </span>
           <input
             type="text"
@@ -304,12 +289,12 @@ function BudgetForm({ initial, existing, onCancel, onSaved }) {
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder={form.category || "All expenses"}
-            className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="mt-1 w-full rounded-xl border border-line-strong px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </label>
 
         <fieldset>
-          <legend className="text-sm font-medium text-gray-700">Alert me at</legend>
+          <legend className="text-sm font-medium text-ink-2">Alert me at</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {THRESHOLD_OPTIONS.map((t) => {
               const on = form.alertThresholds.includes(t);
@@ -322,7 +307,7 @@ function BudgetForm({ initial, existing, onCancel, onSaved }) {
                   className={`px-3 py-1.5 rounded-full text-sm border transition ${
                     on
                       ? "bg-indigo-600 border-indigo-600 text-white"
-                      : "bg-white border-gray-300 text-gray-600 hover:border-indigo-400"
+                      : "bg-white border-line-strong text-ink-2 hover:border-indigo-400"
                   }`}
                 >
                   {t}%
@@ -339,26 +324,26 @@ function BudgetForm({ initial, existing, onCancel, onSaved }) {
           </p>
         )}
         {error && (
-          <p role="alert" className="text-sm text-rose-700 bg-rose-50 rounded-lg px-3 py-2">
+          <p role="alert" className="text-sm text-negative bg-negative-soft rounded-lg px-3 py-2">
             {error}
           </p>
         )}
 
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" onClick={onCancel} className="px-4 py-2 rounded-xl text-sm text-gray-600 hover:bg-gray-100">
+          <button type="button" onClick={onCancel} className="h-10 px-4 rounded-[10px] text-sm font-semibold border border-line bg-surface text-ink hover:bg-surface-2">
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving || duplicate}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-110 disabled:opacity-50"
+            className="flex items-center gap-2 h-10 px-4 rounded-[10px] text-sm font-semibold bg-btn-primary text-btn-primary-ink hover:bg-btn-primary-hover shadow-sm disabled:opacity-50"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             {isEdit ? "Save changes" : "Create budget"}
           </button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }
 
@@ -379,25 +364,25 @@ function Suggestions({ existing, onCreate, onClose }) {
   return (
     <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 md:p-5">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 font-semibold text-gray-900">
+        <h3 className="flex items-center gap-2 font-semibold text-ink">
           <Lightbulb className="w-5 h-5 text-indigo-600" /> Suggested monthly budgets
         </h3>
         <button onClick={onClose} aria-label="Hide suggestions" className="p-1.5 rounded-lg hover:bg-indigo-100">
-          <X className="w-4 h-4 text-gray-500" />
+          <X className="w-4 h-4 text-ink-3" />
         </button>
       </div>
 
-      {state.loading && <p className="mt-3 text-sm text-gray-500">Analysing your spending…</p>}
-      {state.error && <p className="mt-3 text-sm text-rose-700">{state.error}</p>}
+      {state.loading && <p className="mt-3 text-sm text-ink-3">Analysing your spending…</p>}
+      {state.error && <p className="mt-3 text-sm text-negative">{state.error}</p>}
       {state.data && state.data.monthsAnalyzed === 0 && (
-        <p className="mt-3 text-sm text-gray-600">
+        <p className="mt-3 text-sm text-ink-2">
           Not enough history yet. Suggestions use your last three complete months of expenses, so check back
           after your first full month.
         </p>
       )}
       {state.data && state.data.monthsAnalyzed > 0 && (
         <>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-ink-3">
             Based on your average spending over the last {state.data.monthsAnalyzed} complete month
             {state.data.monthsAnalyzed === 1 ? "" : "s"}, rounded up to the nearest ₹100.
           </p>
@@ -405,11 +390,11 @@ function Suggestions({ existing, onCreate, onClose }) {
             {state.data.suggestions.map((s) => (
               <li key={s.category} className="flex items-center justify-between gap-3 py-2.5">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{s.category}</p>
-                  <p className="text-xs text-gray-500">Average {formatINR(s.averageMonthly)}/month</p>
+                  <p className="text-sm font-medium text-ink">{s.category}</p>
+                  <p className="text-xs text-ink-3">Average {formatINR(s.averageMonthly)}/month</p>
                 </div>
                 {hasMonthly(s.category) ? (
-                  <span className="flex items-center gap-1 text-xs text-gray-500">
+                  <span className="flex items-center gap-1 text-xs text-ink-3">
                     <CheckCircle2 className="w-4 h-4 text-green-500" /> Budget set
                   </span>
                 ) : (
@@ -501,10 +486,10 @@ export default function Budgets() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
             Budgets
-          </h2>
-          <p className="text-sm text-gray-500">Set spending limits and track them against your real expenses.</p>
+          </h1>
+          <p className="text-sm text-ink-3">Set spending limits and track them against your real expenses.</p>
         </div>
         <div className="flex gap-2 shrink-0">
           <button
@@ -515,7 +500,7 @@ export default function Budgets() {
           </button>
           <button
             onClick={() => setEditing({})}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-110 shadow-sm"
+            className="flex items-center gap-2 h-10 px-4 rounded-[10px] text-sm font-semibold bg-btn-primary text-btn-primary-ink hover:bg-btn-primary-hover shadow-sm shadow-sm"
           >
             <Plus className="w-4 h-4" /> <span className="whitespace-nowrap">New budget</span>
           </button>
@@ -526,7 +511,7 @@ export default function Budgets() {
         <div
           role="status"
           className={`rounded-xl px-4 py-2.5 text-sm ${
-            notice.type === "error" ? "bg-rose-50 text-rose-700" : "bg-green-50 text-green-700"
+            notice.type === "error" ? "bg-rose-50 text-negative" : "bg-green-50 text-positive"
           }`}
         >
           {notice.text}
@@ -560,20 +545,20 @@ export default function Budgets() {
       {status === "loading" && (
         <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]" aria-busy="true">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-60 rounded-2xl bg-gray-100 animate-pulse" />
+            <div key={i} className="h-60 rounded-2xl bg-surface-2 animate-pulse" />
           ))}
         </div>
       )}
 
       {status === "error" && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
-          <p className="text-rose-700">{loadError}</p>
+          <p className="text-negative">{loadError}</p>
           <button
             onClick={() => {
               setStatus("loading");
               load();
             }}
-            className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-rose-700 hover:underline"
+            className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-negative hover:underline"
           >
             <RefreshCw className="w-4 h-4" /> Try again
           </button>
@@ -581,25 +566,25 @@ export default function Budgets() {
       )}
 
       {status === "ready" && budgets.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-gray-300 p-10 text-center">
+        <div className="rounded-2xl border border-dashed border-line-strong p-10 text-center">
           <div className="mx-auto w-14 h-14 rounded-full bg-indigo-50 flex items-center justify-center">
             <Target className="w-7 h-7 text-indigo-600" />
           </div>
-          <h3 className="mt-4 font-semibold text-gray-900">No budgets yet</h3>
-          <p className="mt-1 text-sm text-gray-500 max-w-sm mx-auto">
+          <h3 className="mt-4 font-semibold text-ink">No budgets yet</h3>
+          <p className="mt-1 text-sm text-ink-3 max-w-sm mx-auto">
             Create a budget for a category like Food, or one overall limit, and see how much you have left each
             day.
           </p>
           <div className="mt-4 flex justify-center gap-2">
             <button
               onClick={() => setShowSuggestions(true)}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100"
+              className="h-10 px-4 rounded-[10px] text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100"
             >
               Suggest from my history
             </button>
             <button
               onClick={() => setEditing({})}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
+              className="h-10 px-4 rounded-[10px] text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700"
             >
               Create a budget
             </button>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { signupStyles } from "../assets/dummyStyles";
+import { signupStyles } from "../assets/authStyles";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import { ArrowLeft, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
@@ -154,7 +154,7 @@ const Signup = ({ API_URL = API_ORIGIN, onSignup }) => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className={`${signupStyles.input} ${
-                    errors.name ? "border-red-300" : "border-gray-200"
+                    errors.name ? "border-negative" : "border-line"
                   }`}
                   placeholder="John Doe"
                 />
@@ -179,7 +179,7 @@ const Signup = ({ API_URL = API_ORIGIN, onSignup }) => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className={`${signupStyles.input} ${
-                    errors.email ? "border-red-300" : "border-gray-200"
+                    errors.email ? "border-negative" : "border-line"
                   }`}
                   placeholder="your@example.com"
                 />
@@ -204,7 +204,7 @@ const Signup = ({ API_URL = API_ORIGIN, onSignup }) => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className={`${signupStyles.passwordInput} ${
-                    errors.password ? "border-red-300" : "border-gray-200"
+                    errors.password ? "border-negative" : "border-line"
                   }`}
                   placeholder="●●●●●●"
                 />

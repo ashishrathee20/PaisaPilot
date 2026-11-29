@@ -1,52 +1,36 @@
 import React, { memo, useCallback, useEffect, useState } from "react";
-import { profileStyles } from "../assets/dummyStyles";
-import Modal from "react-modal";
-import { Eye, EyeOff, Lock, User, X } from "lucide-react";
+import { Eye, EyeOff, KeyRound, LifeBuoy, LogOut, Mail, ShieldCheck, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import { API_BASE, getToken } from "../lib/api";
+import { Button, Card, CardHeader, Dialog, Field, Input, PageHeader, Skeleton } from "../components/ui";
 
 const BASE_URL = API_BASE;
 
-Modal.setAppElement("#root");
-// Move PasswordInput component outside of ProfilePage to prevent recreation on every render
-const PasswordInput = memo(
-  ({ name, label, value, error, showField, onToggle, onChange, disabled }) => (
-    <div>
-      <label className={profileStyles.passwordLabel}>{label}</label>
-      <div className={profileStyles.passwordContainer}>
-        <input
-          type={showField ? "text" : "password"}
-          name={name}
-          value={value}
-          onChange={onChange}
-          className={`${profileStyles.inputWithError} ${
-            error ? "border-red-300" : "border-gray-200"
-          }`}
-          placeholder={`Enter ${label.toLowerCase()}`}
-          disabled={disabled}
-          // Add key prop to help React identify the input
-          key={`password-input-${name}`}
-        />
-        <button
-          type="button"
-          onClick={onToggle}
-          className={profileStyles.passwordToggle}
-          disabled={disabled}
-        >
-          {showField ? (
-            <EyeOff className="w-5 h-5" />
-          ) : (
-            <Eye className="w-5 h-5" />
-          )}
-        </button>
-      </div>
-      {error && <p className={profileStyles.errorText}>{error}</p>}
+function PasswordBox({ showField, onToggle, ...props }) {
+  return (
+    <div className="relative">
+      <Input type={showField ? "text" : "password"} className="pr-10" {...props} />
+      <button
+        type="button"
+        onClick={onToggle}
+        disabled={props.disabled}
+        aria-label={showField ? "Hide password" : "Show password"}
+        className="absolute inset-y-0 right-0 grid w-10 place-items-center text-ink-3 hover:text-ink"
+      >
+        {showField ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
     </div>
-  ),
-);
+  );
+}
 
+// Defined outside Profile so typing doesn't remount the input and lose focus
+const PasswordInput = memo(({ name, label, value, error, showField, onToggle, onChange, disabled, autoComplete }) => (
+  <Field label={label} error={error}>
+    <PasswordBox name={name} value={value} onChange={onChange} disabled={disabled} showField={showField} onToggle={onToggle} autoComplete={autoComplete} />
+  </Field>
+));
 PasswordInput.displayName = "PasswordInput";
 
 const Profile = ({onUpdateProfile, onLogout }) => {
@@ -203,10 +187,7 @@ const Profile = ({onUpdateProfile, onLogout }) => {
     }
   };
 
-  const handleLogout = useCallback(() => {
-    onLogout?.();
-    navigate("/signup");
-  }, [onLogout, navigate]);
+  const handleLogout = useCallback(() => onLogout?.(), [onLogout]);
 
   const closePasswordModal = useCallback(() => {
     if (!loading) {
@@ -219,223 +200,151 @@ const Profile = ({onUpdateProfile, onLogout }) => {
     }
   }, [loading]);
 
-  return (
-    <div className={profileStyles.container}>
-      <ToastContainer
-        position="top-right"
-        autoClose={2000}
-        hideProgressBar={false}
-        newestOnTop
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-      />
+  const initial = (user.name || "U").charAt(0).toUpperCase();
+  const joined = user.createdAt ? new Date(user.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : null;
 
-      <div className={profileStyles.mainContainer}>
-        <div className={profileStyles.header}>
-          <div className={profileStyles.avatar}>
-            <User className=" w-12 h-12 text-white" />
-          </div>
-          <h1 className={profileStyles.userName}>
-            {user.name || "Loading..."}
-          </h1>
-          <p className={profileStyles.userEmail}>
-            {user.email || "Loading..."}
+  return (
+    <>
+      <PageHeader title="Profile" description="Your personal details and account security." />
+
+      <Card className="mb-5 flex flex-wrap items-center gap-4 p-5">
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-navy text-xl font-bold text-white dark:bg-brand-soft dark:text-brand-ink" aria-hidden>
+          {initial}
+        </span>
+        <div className="min-w-0 flex-1">
+          {user.name ? <p className="truncate text-lg font-semibold text-ink">{user.name}</p> : <Skeleton className="h-6 w-40" />}
+          <p className="truncate text-sm text-ink-3">
+            {user.email}
+            {joined && ` · Member since ${joined}`}
           </p>
         </div>
+        <Button variant="secondary" icon={LogOut} onClick={handleLogout}>
+          Log out
+        </Button>
+      </Card>
 
-        <div className={profileStyles.content}>
-          <div className={profileStyles.grid}>
-            <div className={profileStyles.card}>
-              <div className=" flex justify-between items-center mb-6">
-                <h2 className={profileStyles.cardTitle}>
-                  <User className={profileStyles.icon} />
-                  Personal Information
-                </h2>
-                {!editMode && (
-                  <button
-                    onClick={() => setEditMode(true)}
-                    className={profileStyles.editButton}
-                    disabled={loading}
-                  >
-                    {loading ? "Loading..." : "Edit"}
-                  </button>
-                )}
-              </div>
-
-              {editMode ? (
-                <div className=" space-y-4">
-                  <div>
-                    <label className={profileStyles.label}>Full Name</label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={tempUser.name}
-                      onChange={handleInputChange}
-                      className={profileStyles.input}
-                      disabled={loading}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={profileStyles.label}>Email Address</label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={tempUser.email}
-                      onChange={handleInputChange}
-                      className={profileStyles.input}
-                      disabled={loading}
-                    />
-                  </div>
-
-                  <div className=" flex gap-3 pt-4">
-                    <button
-                      onClick={handleSaveProfile}
-                      className={profileStyles.buttonPrimary}
-                      disabled={loading}
-                    >
-                      {loading ? "Saving..." : "Save Changes"}
-                    </button>
-
-                    <button
-                      onClick={handleCancelEdit}
-                      className={profileStyles.buttonSecondary}
-                      disabled={loading}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div>
-                    <p className={profileStyles.label}>Full Name</p>
-                    <p className=" font-medium text-gray-800">{user.name}</p>
-                  </div>
-
-                  <div>
-                    <p className={profileStyles.label}>Email Address</p>
-                    <p className=" font-medium text-gray-800">{user.email}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className={profileStyles.card}>
-              <h2 className={profileStyles.cardTitle}>
-                <Lock className={profileStyles.icon} />
-                Account Security
-              </h2>
-
-              <div className=" space-y-4">
-                <div className={profileStyles.securityItem}>
-                  <div>
-                    <p className={profileStyles.securityText}>Password</p>
-                  </div>
-                  <button
-                    onClick={() => setShowPasswordModal(true)}
-                    className={profileStyles.changeButton}
-                    disabled={loading}
-                  >
-                    Change
-                  </button>
-                </div>
-              </div>
-
-              <button
-                onClick={handleLogout}
-                className={`${profileStyles.buttonPrimary}
-               mt-6 w-full hover:opacity-90 transition-opacity`}
-                disabled={loading}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <Card aria-labelledby="pi-title">
+          <CardHeader
+            id="pi-title"
+            icon={User}
+            title="Personal information"
+            subtitle="How you appear in PaisaPilot"
+            action={
+              !editMode && (
+                <Button variant="secondary" size="sm" onClick={() => setEditMode(true)}>
+                  Edit
+                </Button>
+              )
+            }
+          />
+          <div className="p-5">
+            {editMode ? (
+              <form
+                className="space-y-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSaveProfile();
+                }}
               >
-                {loading ? "Processing..." : "Logout"}
-              </button>
-            </div>
+                <Field label="Full name">
+                  <Input name="name" value={tempUser.name} onChange={handleInputChange} autoComplete="name" required maxLength={80} />
+                </Field>
+                <Field label="Email address">
+                  <Input type="email" name="email" value={tempUser.email} onChange={handleInputChange} autoComplete="email" required />
+                </Field>
+                <div className="flex gap-2 pt-1">
+                  <Button type="submit" loading={loading}>
+                    Save changes
+                  </Button>
+                  <Button variant="secondary" onClick={handleCancelEdit} disabled={loading}>
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <dl className="divide-y divide-line rounded-xl border border-line text-sm">
+                <div className="flex justify-between gap-4 px-4 py-3">
+                  <dt className="text-ink-3">Full name</dt>
+                  <dd className="font-medium text-ink">{user.name || "—"}</dd>
+                </div>
+                <div className="flex justify-between gap-4 px-4 py-3">
+                  <dt className="text-ink-3">Email</dt>
+                  <dd className="truncate font-medium text-ink">{user.email || "—"}</dd>
+                </div>
+              </dl>
+            )}
           </div>
-        </div>
+        </Card>
+
+        <Card aria-labelledby="sec-title">
+          <CardHeader id="sec-title" icon={ShieldCheck} title="Security" subtitle="Keep your account protected" />
+          <div className="space-y-3 p-5">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3">
+              <div className="flex items-center gap-3">
+                <KeyRound className="h-4 w-4 text-ink-3" aria-hidden />
+                <div>
+                  <p className="text-sm font-medium text-ink">Password</p>
+                  <p className="text-xs text-ink-3">At least 8 characters</p>
+                </div>
+              </div>
+              <Button variant="secondary" size="sm" onClick={() => setShowPasswordModal(true)}>
+                Change
+              </Button>
+            </div>
+            <a href="mailto:ashishrathee2002dbz@gmail.com" className="flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 hover:bg-surface-2">
+              <span className="flex items-center gap-3">
+                <LifeBuoy className="h-4 w-4 text-ink-3" aria-hidden />
+                <span>
+                  <span className="block text-sm font-medium text-ink">Need help?</span>
+                  <span className="block text-xs text-ink-3">Email support</span>
+                </span>
+              </span>
+              <Mail className="h-4 w-4 text-ink-3" aria-hidden />
+            </a>
+          </div>
+        </Card>
       </div>
 
-      {/* Change Password Modal */}
-      <Modal
-        isOpen={showPasswordModal}
-        onRequestClose={closePasswordModal}
-        contentLabel="Change Password"
-        className="modal"
-        overlayClassName="modal-overlay"
-        // Prevent unnecessary re-renders
-        shouldCloseOnOverlayClick={!loading}
-        shouldCloseOnEsc={!loading}
+      <Dialog
+        open={showPasswordModal}
+        onClose={closePasswordModal}
+        title="Change password"
+        description="Use at least 8 characters."
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={closePasswordModal} disabled={loading}>
+              Cancel
+            </Button>
+            <Button type="submit" form="pw-form" loading={loading}>
+              Update password
+            </Button>
+          </>
+        }
       >
-        <div className={profileStyles.modalContent}>
-          <div className={profileStyles.modalHeader}>
-            <h3 className={profileStyles.modalTitle}>Change Password</h3>
-            <button
-              onClick={closePasswordModal}
-              className="text-gray-500 hover:text-gray-800 disabled:opacity-50"
-              disabled={loading}
-            >
-              <X className="w-6 h-6" />
-            </button>
-          </div>
-
-          <form onSubmit={handlePasswordSubmit} className="space-y-4 lg:-mx-20">
+        <form id="pw-form" onSubmit={handlePasswordSubmit} noValidate className="space-y-4">
+          {[
+            ["current", "Current password", "current-password"],
+            ["new", "New password", "new-password"],
+            ["confirm", "Confirm new password", "new-password"],
+          ].map(([field, label, autoComplete]) => (
             <PasswordInput
-              name="current"
-              label="Current Password"
-              value={passwordData.current}
-              error={passwordErrors.current}
-              showField={showPassword.current}
-              onToggle={() => togglePasswordVisibility("current")}
+              key={field}
+              name={field}
+              label={label}
+              value={passwordData[field]}
+              error={passwordErrors[field]}
+              showField={showPassword[field]}
+              onToggle={() => togglePasswordVisibility(field)}
               onChange={handlePasswordChange}
               disabled={loading}
+              autoComplete={autoComplete}
             />
-
-            <PasswordInput
-              name="new"
-              label="New Password"
-              value={passwordData.new}
-              error={passwordErrors.new}
-              showField={showPassword.new}
-              onToggle={() => togglePasswordVisibility("new")}
-              onChange={handlePasswordChange}
-              disabled={loading}
-            />
-
-            <PasswordInput
-              name="confirm"
-              label="Confirm New Password"
-              value={passwordData.confirm}
-              error={passwordErrors.confirm}
-              showField={showPassword.confirm}
-              onToggle={() => togglePasswordVisibility("confirm")}
-              onChange={handlePasswordChange}
-              disabled={loading}
-            />
-
-            <div className="flex gap-3 pt-4">
-              <button
-                type="submit"
-                className={profileStyles.buttonPrimary}
-                disabled={loading}
-              >
-                {loading ? "Updating..." : "Update Password"}
-              </button>
-              <button
-                type="button"
-                onClick={closePasswordModal}
-                className={profileStyles.buttonSecondary}
-                disabled={loading}
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        </div>
-      </Modal>
-    </div>
+          ))}
+        </form>
+      </Dialog>
+    </>
   );
 };
 

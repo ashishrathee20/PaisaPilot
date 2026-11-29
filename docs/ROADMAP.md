@@ -92,11 +92,13 @@ This file tracks progress against the full product specification (18 phases). It
 - [ ] Replace `xlsx` with SheetJS's CDN build (≥ 0.20.2) or `exceljs`
 
 ### M15: UI/UX redesign
-- [ ] Separate the app shell from the dashboard. Today every page renders inside the dashboard's "Financial Overview" card.
+- [x] Separate app shell (collapsible sidebar, top bar with search, mobile drawer); pages no longer render inside the dashboard
 - [x] Dark mode with persistence (palette remap + toggle)
-- [ ] Design tokens, accessible components (focus states, labels, contrast)
+- [x] Design tokens, accessible components (focus states, labels, contrast, native `<dialog>`, keyboard menus and segmented controls)
+- [x] Dashboard redesign: KPI cards with comparisons and sparklines, cash flow, category donut, budgets, net worth trend, goals
+- [x] Unified transactions page: search, filters and sort in the URL, pagination, bulk delete with confirmation, CSV/Excel export, detail drawer, account selector in the form
 - [x] Landing page · [ ] onboarding
-- [ ] Route-level code splitting (the main bundle is currently above 500 kB)
+- [x] Route-level code splitting; Excel library loaded only on export; Framer Motion and react-modal removed (main bundle 532 kB → 406 kB)
 - [ ] Frontend component tests (Vitest + Testing Library) and Playwright end-to-end tests (register → add transaction → create budget)
 
 ### M16: DevOps & deployment
@@ -112,9 +114,9 @@ This file tracks progress against the full product specification (18 phases). It
 | Phase | Status |
 |---|---|
 | 1 Audit & architecture | 🟡 Layered backend, validation, errors, logging and health checks done. OpenAPI pending. |
-| 2 UI/UX redesign | 🟡 New brand, colours, logo and font. Full redesign pending. |
+| 2 UI/UX redesign | ✅ Design system, app shell, dashboard, transactions, all pages, light/dark, responsive to 320px. Onboarding pending. |
 | 3 Data model | 🟡 Indexes and validation added. Accounts, unified transactions and paise storage pending. |
-| 4 Transactions | 🟡 CRUD validated and owner-scoped. Search, filters, pagination, import pending. |
+| 4 Transactions | ✅ CRUD validated and owner-scoped; search, filters, pagination, bulk delete, export, CSV import. |
 | 5 Budgets | ✅ Core done. Custom periods and rollover pending. |
 | 6 Analytics | 🟡 Dashboard and overview aggregation. Reports pending. |
 | 7 AI assistant | 🟡 Secure, read-only, rate limited, provider-agnostic (Gemini/Claude). Tool calling pending. |
@@ -126,6 +128,6 @@ This file tracks progress against the full product specification (18 phases). It
 | 13 Indian features | 🟡 INR formatting. FY, UPI, GST and EMI pending. |
 | 14 Security | 🟡 Major issues fixed. Cookies, refresh tokens and reset pending. |
 | 15 Performance | 🟡 Indexes, compression, aggregation for budgets. Pagination and code splitting pending. |
-| 16 Testing | 🟡 Backend 108 tests, 92% line coverage, CI. Frontend and e2e pending. |
+| 16 Testing | 🟡 Backend 109 tests, 92% line coverage, CI. Frontend and e2e pending. |
 | 17 DevOps | 🟡 Deployed (Vercel + Render + Atlas), CI passing, env validation, health checks. Docker pending. |
 | 18 Docs | 🟡 README, roadmap and interview guide. Screenshots and OpenAPI pending. |

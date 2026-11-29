@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
-import { AnimatePresence, motion } from "framer-motion";
 import { Bot, Loader2, Send, Sparkles, Trash2, X } from "lucide-react";
 import { API_BASE, getToken } from "../lib/api";
 
@@ -95,36 +94,27 @@ const AiAssistant = () => {
   return (
     <>
       {/* floating launcher */}
-      <AnimatePresence>
         {!open && (
-          <motion.button
-            key="launcher"
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
+          <button
+            type="button"
             onClick={() => setOpen(true)}
             aria-label="Open AI Help"
-            className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 to-violet-600 px-4 py-3 text-white shadow-lg hover:shadow-xl hover:brightness-110 transition"
+            className="fixed bottom-5 right-5 z-40 flex animate-[pop-in_180ms_ease-out] items-center gap-2 rounded-full bg-navy px-4 py-3 text-white shadow-[var(--shadow-pop)] ring-1 ring-white/10 transition hover:bg-navy-2 dark:bg-brand dark:text-[#04261b] dark:hover:brightness-110"
           >
             <Sparkles className="w-5 h-5" />
             <span className="font-medium hidden sm:inline">AI Help</span>
-          </motion.button>
+          </button>
         )}
-      </AnimatePresence>
 
       {/* chat panel */}
-      <AnimatePresence>
         {open && (
-          <motion.div
-            key="panel"
-            initial={{ opacity: 0, y: 20, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.97 }}
-            transition={{ duration: 0.18 }}
-            className="fixed z-50 bottom-0 right-0 sm:bottom-5 sm:right-5 w-full sm:w-[380px] h-[85vh] sm:h-[560px] flex flex-col bg-white sm:rounded-2xl rounded-t-2xl shadow-2xl border border-gray-200 overflow-hidden"
+          <div
+            role="dialog"
+            aria-label="AI Help"
+            className="fixed z-50 bottom-0 right-0 sm:bottom-5 sm:right-5 w-full sm:w-[380px] h-[85dvh] sm:h-[560px] flex flex-col bg-surface sm:rounded-2xl rounded-t-2xl shadow-[var(--shadow-dialog)] border border-line overflow-hidden animate-[pop-in_180ms_ease-out]"
           >
             {/* header */}
-            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-indigo-500 to-violet-600 text-white">
+            <div className="flex items-center justify-between px-4 py-3 bg-navy text-white">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg bg-white/20">
                   <Bot className="w-5 h-5" />
@@ -230,9 +220,8 @@ const AiAssistant = () => {
             <p className="text-[10px] text-gray-400 text-center pb-2 bg-white">
               AI answers can be wrong. Not financial advice.
             </p>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </>
   );
 };

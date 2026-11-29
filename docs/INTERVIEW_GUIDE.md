@@ -107,7 +107,7 @@ Each fix came with a test that fails on the old behaviour. Then budgets, the hig
 
 ### 11. How is it tested?
 
-108 backend tests (92% line coverage) with Vitest, Supertest and mongodb-memory-server:
+109 backend tests (92% line coverage) with Vitest, Supertest and mongodb-memory-server:
 
 - unit tests for money and date logic,
 - API tests for every route group,
@@ -125,4 +125,15 @@ Tests never touch a real database: `config/env.js` refuses to run tests against 
 - Budget progress uses database aggregation, with one query per period instead of one per budget.
 - gzip compression and request body limits.
 
-**Known bottleneck:** the dashboard downloads the full transaction history and computes in the browser. The fix is paginated APIs plus server-side aggregation (M5). The frontend bundle is above 500 kB, and route-level code splitting is planned.
+- Route-level code splitting with `React.lazy`; the Excel library is imported only when someone exports.
+
+**Known bottleneck:** the frontend downloads the full transaction history once and filters in the browser. That is fine for one person's data; for very large histories the fix is paginated APIs plus server-side aggregation.
+
+### 13. How is the frontend structured?
+
+- **Design system** in [components/ui](../frontend/src/components/ui/): semantic colour tokens defined once in `index.css` (light values, then a `.dark` override), plus Button, Card, Field, Dialog, Menu, Segmented, StatCard and chart helpers. Pages never pick raw colours, which is why dark mode costs nothing per page.
+- **One data provider** ([FinanceContext.jsx](../frontend/src/context/FinanceContext.jsx)) loads transactions and accounts and exposes add, update, delete and bulk delete. Every page reads the same list, so totals agree everywhere. Stale responses are discarded with a request counter.
+- **Pure finance helpers** ([lib/finance.js](../frontend/src/lib/finance.js)) do date ranges, previous-period comparisons (this month is compared with the *same days* of last month), cash-flow buckets and category splits, all summed in integer paise.
+- **Filters live in the URL** ([useTransactionFilters.js](../frontend/src/components/transactions/useTransactionFilters.js)), so a filtered view survives reload, back/forward and can be shared.
+- **Accessibility:** native `<dialog>` for focus trapping, Escape and focus return; keyboard-operable menus and segmented controls; `aria-sort` on sortable columns; visible focus rings; a skip link.
+- **Resilience:** a route-level error boundary keeps one broken page from blanking the app; loading skeletons, empty states and retryable errors on every data card.

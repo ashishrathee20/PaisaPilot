@@ -27,7 +27,7 @@ The project is being developed incrementally towards a production-grade personal
 | Excel export | ✅ Implemented | Generated in memory per request |
 | INR formatting | ✅ Implemented | ₹ with Indian digit grouping (₹1,23,456) |
 | AI Help assistant | ✅ Implemented (optional) | Google Gemini (free tier) or Claude, chosen in `.env`; backend-only key; read-only; sees a 12-month summary and budget status; disabled cleanly when no key is set |
-| Automated tests | ✅ Implemented | 108 backend tests (unit + API + cross-user isolation + concurrency + AI with a mocked provider), 92% line coverage |
+| Automated tests | ✅ Implemented | 109 backend tests (unit + API + cross-user isolation + concurrency + AI with a mocked provider), 92% line coverage |
 | CI | ✅ Passing | GitHub Actions runs backend tests and frontend lint + build on every push |
 | Accounts & transfers | ✅ Implemented | Bank/cash/card/wallet accounts with opening balances; transfers are single atomic documents and never income or spending; untagged transactions belong to the default account (no data migration needed); one default per user enforced by a partial unique index; ownership checked when tagging transactions |
 | Refunds | ⏳ Planned | See roadmap |
@@ -41,7 +41,7 @@ The project is being developed incrementally towards a production-grade personal
 | Forecasting | ✅ Implemented | 30/60/90-day balance projection: scheduled recurring items + median weekly everyday spending with a 20th–80th percentile range; needs real history; irregular income excluded; self back-test over the last 4 weeks |
 | Dark mode | ✅ Implemented | Toggle in the top bar; follows the system setting until you choose; no flash on load |
 | Landing page | ✅ Implemented | Public homepage for logged-out visitors with light/dark screenshots |
-| Full UI redesign | ⏳ Planned | See roadmap |
+| UI redesign | ✅ Implemented | Design system (tokens, accessible components), collapsible app shell, new dashboard, unified transactions page with filters in the URL, bulk actions and CSV/Excel export, responsive from 320px, light and dark themes |
 | Deployment | ✅ Live | Frontend on Vercel, API on Render, MongoDB Atlas. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Docker | ✅ Implemented | `docker compose up --build` runs MongoDB + API + web; images built in CI |
 
@@ -49,7 +49,7 @@ The project is being developed incrementally towards a production-grade personal
 
 ## Tech stack
 
-**Frontend:** React 19, Vite, React Router, Tailwind CSS 4, Recharts, Framer Motion, Axios
+**Frontend:** React 19, Vite, React Router, Tailwind CSS 4 (design tokens), Recharts, Axios, react-toastify
 **Backend:** Node.js 20+, Express 5, Mongoose 9 (MongoDB), Zod, Pino, Helmet, express-rate-limit
 **AI:** provider layer over Google Gemini (`@google/genai`, free tier) and Anthropic Claude (`@anthropic-ai/sdk`), both optional
 **Testing:** Vitest, Supertest, mongodb-memory-server
@@ -132,6 +132,7 @@ Indexes: `{userId, date}` and `{userId, category, date}` on incomes and expenses
 - **Money is computed in integer paise.** Amounts are stored as rupee numbers (kept for compatibility with existing data) but rounded to whole paise on input. Every sum, average and difference is done on integers, so `0.1 + 0.2` is exactly `0.3`. Moving storage to integer paise or `Decimal128` is on the roadmap.
 - **Ownership is enforced in queries, not handlers.** `findOneAndUpdate({ _id, userId })` means another user's ID simply returns 404. Tests try exactly this for every resource.
 - **Budget spending is never stored.** It is always aggregated from expense records, so budgets can't drift out of sync with transactions.
+- **One design system, one data source in the UI.** Colours are semantic tokens (`bg-surface`, `text-ink`, `text-positive`) that switch for dark mode in one place; dialogs use the native `<dialog>` element for focus trapping and Escape. A single `FinanceProvider` loads transactions and accounts, so the dashboard, transaction list and income/expense pages always agree, and all of a dashboard's widgets follow one date range.
 - **Estimates are labelled and gated.** The budget pace projection only appears after 3 days of the period and is shown as an estimate. Comparisons with an empty previous period say "no data" instead of inventing a percentage.
 - **The AI is read-only, optional and swappable.** A small provider interface (`services/ai/`) hides the SDK, so Gemini and Claude are a `.env` switch. The key stays on the server. The model receives a 12-month aggregate summary, budget status and only the 60 most recent rows of the user's own data (data minimisation). The feature reports "not configured" rather than returning fake answers.
 - **Modular monolith.** One deployable with clear layers. Microservices would add operational cost with no benefit at this scale.
@@ -259,7 +260,7 @@ The server validates these at startup and exits with a clear message if somethin
 ## Testing
 
 ```bash
-cd backend && npm test        # 108 tests, in-memory MongoDB and a fake AI provider; no real database or AI calls
+cd backend && npm test        # 109 tests, in-memory MongoDB and a fake AI provider; no real database or AI calls
 cd frontend && npm run lint && npm run build
 ```
 
@@ -297,10 +298,10 @@ The suite passes with `TZ=Asia/Kolkata` and `TZ=UTC`. `npm run test:coverage` re
 ## Known limitations
 
 - Amounts are stored as rupee numbers. All calculations are exact in paise, but storage migration to integer paise is pending.
-- A single currency (INR) and a single implicit account per user.
+- A single currency (INR).
 - Week and month boundaries use the server's timezone (`TZ`). There is no per-user timezone yet.
-- The dashboard still computes some figures in the browser from the full transaction list. Moving these to backend aggregation with pagination is planned.
-- Two React-hook dependency lint warnings remain in `Dashboard.jsx` and `Expense.jsx`.
+- The frontend loads the full transaction list once (shared by every page through one provider) and filters it in the browser, with totals in integer paise. Fine for personal-scale data; server-side pagination would be the next step for very large histories.
+- No frontend component tests yet; UI flows are checked end to end in a real browser during development.
 
 ---
 

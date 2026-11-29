@@ -21,7 +21,7 @@ export function useTheme() {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     root.style.colorScheme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0d0f15" : "#4f46e5");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0a101c" : "#0b1b33");
   }, [theme]);
 
   // Follow the system setting until the user picks a theme explicitly.

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Clock, Landmark, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Dialog } from "../components/ui";
 import { API_BASE, authHeaders } from "../lib/api";
 import { formatINR } from "../lib/format";
 
@@ -12,7 +13,7 @@ const TYPE_LABEL = {
 const ASSET_TYPES = ["bank", "cash", "investment", "gold", "property", "vehicle", "other"];
 const LIABILITY_TYPES = ["loan", "credit_card", "other"];
 const COLORS = ["#6366f1", "#10b981", "#f59e0b", "#0ea5e9", "#a855f7", "#f43f5e", "#64748b"];
-const input = "mt-1 w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
+const input = "mt-1.5 block w-full h-10 rounded-[10px] border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-3 hover:border-line-strong focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/20";
 const errMsg = (e, f) => e?.response?.data?.message || f;
 const api = {
   get: () => axios.get(`${API_BASE}/networth`, { headers: authHeaders() }),
@@ -54,48 +55,44 @@ function ItemForm({ initial, onClose, onSaved }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 sm:p-4" onClick={onClose}>
-      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">{isEdit ? `Update ${initial.name}` : "Add asset or liability"}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg hover:bg-gray-100"><X className="w-5 h-5 text-gray-500" /></button>
-        </div>
+    <Dialog open onClose={onClose} title={<>{isEdit ? `Update ${initial.name}` : "Add asset or liability"}</>}>
+      <form onSubmit={submit} className="space-y-4">
         {!isEdit && (
-          <div className="grid grid-cols-2 gap-2 rounded-xl bg-gray-100 p-1">
+          <div className="grid grid-cols-2 gap-2 rounded-xl bg-surface-2 p-1">
             {[["asset", "I own"], ["liability", "I owe"]].map(([k, l]) => (
               <button type="button" key={k} onClick={() => setF({ ...f, kind: k, type: k === "asset" ? "bank" : "loan" })}
-                className={`rounded-lg py-2 text-sm font-medium ${f.kind === k ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"}`}>{l}</button>
+                className={`rounded-lg py-2 text-sm font-medium ${f.kind === k ? "bg-white text-ink shadow-sm" : "text-ink-3"}`}>{l}</button>
             ))}
           </div>
         )}
-        <label className="block text-xs font-medium text-gray-600">Name
+        <label className="block text-xs font-medium text-ink-2">Name
           <input required maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder={f.kind === "asset" ? "e.g. HDFC savings, Nifty 50 fund" : "e.g. Bike loan, HDFC credit card"} className={input} />
         </label>
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-xs font-medium text-gray-600">Type
+          <label className="block text-xs font-medium text-ink-2">Type
             <select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} className={input}>
               {types.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
             </select>
           </label>
-          <label className="block text-xs font-medium text-gray-600">{f.kind === "asset" ? "Current value (₹)" : "Amount owed (₹)"}
+          <label className="block text-xs font-medium text-ink-2">{f.kind === "asset" ? "Current value (₹)" : "Amount owed (₹)"}
             <input required type="number" min="0" step="0.01" value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} className={input} />
           </label>
         </div>
         {showCost && (
-          <label className="block text-xs font-medium text-gray-600">Total amount invested (₹) <span className="font-normal text-gray-400">· optional, for gain/loss</span>
+          <label className="block text-xs font-medium text-ink-2">Total amount invested (₹) <span className="font-normal text-ink-3">· optional, for gain/loss</span>
             <input type="number" min="0" step="0.01" value={f.costBasis ?? ""} onChange={(e) => setF({ ...f, costBasis: e.target.value })} className={input} />
           </label>
         )}
-        <p className="text-xs text-gray-500">Values are what you enter. PaisaPilot doesn't connect to banks or fetch market prices.</p>
-        {error && <p role="alert" className="text-sm text-rose-700 bg-rose-50 rounded-lg px-3 py-2">{error}</p>}
+        <p className="text-xs text-ink-3">Values are what you enter. PaisaPilot doesn't connect to banks or fetch market prices.</p>
+        {error && <p role="alert" className="text-sm text-negative bg-negative-soft rounded-lg px-3 py-2">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-sm text-gray-600 hover:bg-gray-100">Cancel</button>
-          <button disabled={saving} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-violet-600 disabled:opacity-50">
+          <button type="button" onClick={onClose} className="h-10 px-4 rounded-[10px] text-sm font-semibold border border-line bg-surface text-ink hover:bg-surface-2">Cancel</button>
+          <button disabled={saving} className="flex items-center gap-2 h-10 px-4 rounded-[10px] text-sm font-semibold bg-btn-primary text-btn-primary-ink hover:bg-btn-primary-hover shadow-sm disabled:opacity-50">
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}{isEdit ? "Save" : "Add"}
           </button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }
 
@@ -103,20 +100,20 @@ function ItemRow({ it, onEdit, onDelete }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 py-3">
       <div className="min-w-0">
-        <p className="font-medium text-gray-900 truncate">{it.name}</p>
-        <p className="text-xs text-gray-500">
+        <p className="font-medium text-ink truncate">{it.name}</p>
+        <p className="text-xs text-ink-3">
           {TYPE_LABEL[it.type]} · <span className={it.stale ? "text-amber-600" : ""}><Clock className="inline w-3 h-3 -mt-0.5" /> updated {ago(it.ageDays)}{it.stale && " (may be out of date)"}</span>
         </p>
       </div>
       <div className="flex items-center gap-3">
         <div className="text-right">
-          <p className={`font-semibold ${it.kind === "liability" ? "text-rose-600" : "text-gray-900"}`}>{it.kind === "liability" ? "−" : ""}{formatINR(it.value)}</p>
+          <p className={`font-semibold ${it.kind === "liability" ? "text-negative" : "text-ink"}`}>{it.kind === "liability" ? "−" : ""}{formatINR(it.value)}</p>
           {it.gain !== null && (
-            <p className={`text-xs ${it.gain >= 0 ? "text-green-600" : "text-rose-600"}`}>{it.gain >= 0 ? "+" : "−"}{formatINR(Math.abs(it.gain))} ({it.gainPercent}%)</p>
+            <p className={`text-xs ${it.gain >= 0 ? "text-positive" : "text-negative"}`}>{it.gain >= 0 ? "+" : "−"}{formatINR(Math.abs(it.gain))} ({it.gainPercent}%)</p>
           )}
         </div>
-        <button onClick={() => onEdit(it)} aria-label={`Update ${it.name}`} className="p-1.5 rounded-lg text-gray-500 hover:bg-indigo-50 hover:text-indigo-700"><Pencil className="w-4 h-4" /></button>
-        <button onClick={() => onDelete(it)} aria-label={`Delete ${it.name}`} className="p-1.5 rounded-lg text-gray-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 className="w-4 h-4" /></button>
+        <button onClick={() => onEdit(it)} aria-label={`Update ${it.name}`} className="p-1.5 rounded-lg text-ink-3 hover:bg-indigo-50 hover:text-indigo-700"><Pencil className="w-4 h-4" /></button>
+        <button onClick={() => onDelete(it)} aria-label={`Delete ${it.name}`} className="p-1.5 rounded-lg text-ink-3 hover:bg-rose-50 hover:text-negative"><Trash2 className="w-4 h-4" /></button>
       </div>
     </li>
   );
@@ -156,38 +153,38 @@ export default function NetWorth() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">Net worth</h2>
-          <p className="text-sm text-gray-500">What you own minus what you owe, from values you enter.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px]">Net worth</h1>
+          <p className="text-sm text-ink-3">What you own minus what you owe, from values you enter.</p>
         </div>
-        <button onClick={() => setEditing({})} className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-violet-600 shadow-sm">
+        <button onClick={() => setEditing({})} className="self-start sm:self-auto flex items-center gap-2 h-10 px-4 rounded-[10px] text-sm font-semibold bg-btn-primary text-btn-primary-ink hover:bg-btn-primary-hover shadow-sm shadow-sm">
           <Plus className="w-4 h-4" /> Add
         </button>
       </div>
-      {notice && <div role="status" className="rounded-xl bg-green-50 text-green-700 px-4 py-2.5 text-sm">{notice}</div>}
-      {error && <div className="rounded-xl bg-rose-50 text-rose-700 px-4 py-3 text-sm">{error}</div>}
-      {!data && !error && <div className="h-40 rounded-2xl bg-gray-100 animate-pulse" aria-busy="true" />}
+      {notice && <div role="status" className="rounded-xl bg-green-50 text-positive px-4 py-2.5 text-sm">{notice}</div>}
+      {error && <div className="rounded-xl bg-rose-50 text-negative px-4 py-3 text-sm">{error}</div>}
+      {!data && !error && <div className="h-40 rounded-2xl bg-surface-2 animate-pulse" aria-busy="true" />}
 
       {data && data.items.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-gray-300 p-10 text-center">
+        <div className="rounded-2xl border border-dashed border-line-strong p-10 text-center">
           <div className="mx-auto w-14 h-14 rounded-full bg-indigo-50 flex items-center justify-center"><Landmark className="w-7 h-7 text-indigo-600" /></div>
-          <h3 className="mt-4 font-semibold text-gray-900">Track your net worth</h3>
-          <p className="mt-1 text-sm text-gray-500">Add your bank balances, investments and gold, and any loans or card dues. Update values now and then to see your progress.</p>
+          <h3 className="mt-4 font-semibold text-ink">Track your net worth</h3>
+          <p className="mt-1 text-sm text-ink-3">Add your bank balances, investments and gold, and any loans or card dues. Update values now and then to see your progress.</p>
         </div>
       )}
 
       {data && data.items.length > 0 && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-2xl border border-gray-200 bg-white p-4"><p className="text-xs text-gray-500">Net worth</p><p className={`mt-1 text-2xl font-bold ${data.totals.net < 0 ? "text-rose-600" : "text-gray-900"}`}>{formatINR(data.totals.net)}</p></div>
-            <div className="rounded-2xl border border-gray-200 bg-white p-4"><p className="text-xs text-gray-500">Assets</p><p className="mt-1 text-xl font-bold text-green-600">{formatINR(data.totals.assets)}</p></div>
-            <div className="rounded-2xl border border-gray-200 bg-white p-4"><p className="text-xs text-gray-500">Liabilities</p><p className="mt-1 text-xl font-bold text-rose-600">{formatINR(data.totals.liabilities)}</p></div>
+            <div className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)] p-4"><p className="text-xs text-ink-3">Net worth</p><p className={`mt-1 text-2xl font-bold ${data.totals.net < 0 ? "text-negative" : "text-ink"}`}>{formatINR(data.totals.net)}</p></div>
+            <div className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)] p-4"><p className="text-xs text-ink-3">Assets</p><p className="mt-1 text-xl font-bold text-positive">{formatINR(data.totals.assets)}</p></div>
+            <div className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)] p-4"><p className="text-xs text-ink-3">Liabilities</p><p className="mt-1 text-xl font-bold text-negative">{formatINR(data.totals.liabilities)}</p></div>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <section className="rounded-2xl border border-gray-200 bg-white p-5">
-              <h3 className="mb-3 font-semibold text-gray-900">History</h3>
+            <section className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)] p-5">
+              <h3 className="mb-3 font-semibold text-ink">History</h3>
               {data.history.length < 2 ? (
-                <p className="text-sm text-gray-500">A snapshot is saved each month you update values. The chart appears from your second month.</p>
+                <p className="text-sm text-ink-3">A snapshot is saved each month you update values. The chart appears from your second month.</p>
               ) : (
                 <div className="h-48">
                   <ResponsiveContainer width="100%" height="100%">
@@ -202,23 +199,23 @@ export default function NetWorth() {
                 </div>
               )}
             </section>
-            <section className="rounded-2xl border border-gray-200 bg-white p-5">
-              <h3 className="mb-3 font-semibold text-gray-900">Where your assets are</h3>
-              <div className="flex h-3 overflow-hidden rounded-full bg-gray-100">
+            <section className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)] p-5">
+              <h3 className="mb-3 font-semibold text-ink">Where your assets are</h3>
+              <div className="flex h-3 overflow-hidden rounded-full bg-surface-2">
                 {data.allocation.map((a, i) => <div key={a.type} style={{ width: `${a.percent}%`, background: COLORS[i % COLORS.length] }} title={`${TYPE_LABEL[a.type]} ${a.percent}%`} />)}
               </div>
               <ul className="mt-3 space-y-1.5 text-sm">
                 {data.allocation.map((a, i) => (
                   <li key={a.type} className="flex justify-between">
-                    <span className="flex items-center gap-2 text-gray-600"><span className="size-2.5 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />{TYPE_LABEL[a.type]}</span>
-                    <span className="text-gray-900">{formatINR(a.value)} <span className="text-gray-400">· {a.percent}%</span></span>
+                    <span className="flex items-center gap-2 text-ink-2"><span className="size-2.5 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />{TYPE_LABEL[a.type]}</span>
+                    <span className="text-ink">{formatINR(a.value)} <span className="text-ink-3">· {a.percent}%</span></span>
                   </li>
                 ))}
               </ul>
               {data.investments && (
-                <p className="mt-3 text-sm text-gray-600">
+                <p className="mt-3 text-sm text-ink-2">
                   Investments: {formatINR(data.investments.currentValue)} on {formatINR(data.investments.invested)} invested ·{" "}
-                  <span className={data.investments.gain >= 0 ? "text-green-600" : "text-rose-600"}>{data.investments.gain >= 0 ? "+" : "−"}{formatINR(Math.abs(data.investments.gain))} ({data.investments.gainPercent}%)</span>
+                  <span className={data.investments.gain >= 0 ? "text-positive" : "text-negative"}>{data.investments.gain >= 0 ? "+" : "−"}{formatINR(Math.abs(data.investments.gain))} ({data.investments.gainPercent}%)</span>
                 </p>
               )}
             </section>
@@ -226,10 +223,10 @@ export default function NetWorth() {
 
           <div className="grid gap-5 lg:grid-cols-2">
             {[["What you own", assets], ["What you owe", liabilities]].map(([title, list]) => (
-              <section key={title} className="rounded-2xl border border-gray-200 bg-white p-5">
-                <h3 className="font-semibold text-gray-900">{title}</h3>
-                {list.length === 0 ? <p className="mt-2 text-sm text-gray-500">Nothing added.</p> : (
-                  <ul className="divide-y divide-gray-100">{list.map((it) => <ItemRow key={it._id} it={it} onEdit={setEditing} onDelete={del} />)}</ul>
+              <section key={title} className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)] p-5">
+                <h3 className="font-semibold text-ink">{title}</h3>
+                {list.length === 0 ? <p className="mt-2 text-sm text-ink-3">Nothing added.</p> : (
+                  <ul className="divide-y divide-line">{list.map((it) => <ItemRow key={it._id} it={it} onEdit={setEditing} onDelete={del} />)}</ul>
                 )}
               </section>
             ))}

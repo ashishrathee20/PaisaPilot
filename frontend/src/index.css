@@ -1,126 +1,209 @@
 @import "tailwindcss";
 
-/* Class-based dark mode (html.dark), toggled from the navbar. */
+/* Class-based dark mode (html.dark), toggled from the top bar. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================== design tokens
+   Semantic colours used by the design system (components/ui). Each one becomes a
+   Tailwind utility: bg-surface, text-ink-2, border-line, bg-brand, text-positive ...
+   Light values live here; .dark below overrides the same variables, so components
+   never need dark: variants for colour. */
 @theme {
     --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+    --color-canvas: #f5f7fa;      /* page background */
+    --color-surface: #ffffff;     /* cards, dialogs */
+    --color-surface-2: #f0f3f7;   /* subtle fills: table headers, inputs, hovers */
+    --color-surface-3: #e6ebf1;   /* pressed / selected fills */
+    --color-line: #e3e8ef;        /* borders and dividers */
+    --color-line-strong: #cdd5df;
+
+    --color-ink: #0e1a2b;         /* headings, primary text (deep navy) */
+    --color-ink-2: #44526a;       /* body text */
+    --color-ink-3: #66748a;       /* secondary text (4.6:1 on white) */
+
+    --color-navy: #0b1b33;        /* brand primary: sidebar, primary buttons */
+    --color-navy-2: #13284a;
+    --color-brand: #059669;       /* brand accent (emerald) */
+    --color-brand-ink: #047857;   /* emerald text on light surfaces (5.5:1) */
+    --color-brand-soft: #e7f6ef;
+
+    --color-positive: #047857;
+    --color-positive-soft: #e7f6ef;
+    --color-negative: #c8323c;
+    --color-negative-soft: #fcecee;
+    --color-warning: #b45309;
+    --color-warning-soft: #fdf3e2;
+    --color-info: #2f5fa7;
+    --color-info-soft: #eaf1fb;
+
+    --color-sidebar: #0b1b33;
+    --color-sidebar-ink: #c4cfdf;
+    --color-sidebar-muted: #8193ad;
+    --color-sidebar-hover: #142a4d;
+    --color-sidebar-active: #18345e;
+
+    --color-btn-primary: #0b1b33;
+    --color-btn-primary-hover: #19305a;
+    --color-btn-primary-ink: #ffffff;
+
+    --shadow-card: 0 1px 2px rgb(14 26 43 / 0.04), 0 1px 3px rgb(14 26 43 / 0.06);
+    --shadow-pop: 0 8px 24px -6px rgb(14 26 43 / 0.16), 0 2px 6px rgb(14 26 43 / 0.06);
+    --shadow-dialog: 0 24px 48px -12px rgb(14 26 43 / 0.28);
+
+    --radius-card: 14px;
+
+    --animate-fade-in: fade-in 160ms ease-out;
+    --animate-pop-in: pop-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    --animate-slide-in: slide-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+    @keyframes slide-in { from { transform: translateX(100%); } to { transform: none; } }
+    @keyframes slide-in-left { from { transform: translateX(-100%); } to { transform: none; } }
+    @keyframes shimmer { 0% { opacity: 0.55; } 50% { opacity: 1; } 100% { opacity: 0.55; } }
 }
 
+.dark {
+    color-scheme: dark;
+    --color-canvas: #0a101c;
+    --color-surface: #111a2a;
+    --color-surface-2: #172236;
+    --color-surface-3: #1f2c44;
+    --color-line: #22304a;
+    --color-line-strong: #33445f;
+
+    --color-ink: #e9eef6;
+    --color-ink-2: #b4c0d3;
+    --color-ink-3: #8a99b0;
+
+    --color-navy: #0b1b33;
+    --color-brand: #34d399;
+    --color-brand-ink: #4ade9f;
+    --color-brand-soft: #0f2c24;
+
+    --color-positive: #4ade9f;
+    --color-positive-soft: #0f2c24;
+    --color-negative: #f7838b;
+    --color-negative-soft: #35161c;
+    --color-warning: #f5b94a;
+    --color-warning-soft: #33250c;
+    --color-info: #85adf0;
+    --color-info-soft: #14233d;
+
+    --color-sidebar: #0c1422;
+    --color-sidebar-ink: #b9c5d8;
+    --color-sidebar-muted: #7486a1;
+    --color-sidebar-hover: #142034;
+    --color-sidebar-active: #1a2a44;
+
+    /* Navy buttons would vanish on a navy page, so dark mode uses the emerald accent. */
+    --color-btn-primary: #34d399;
+    --color-btn-primary-hover: #5ee2b0;
+    --color-btn-primary-ink: #04261b;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-pop: 0 10px 28px -8px rgb(0 0 0 / 0.6);
+    --shadow-dialog: 0 24px 56px -12px rgb(0 0 0 / 0.7);
+}
+
+/* ================================================================ base */
+html { -webkit-text-size-adjust: 100%; }
 body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
 
-.custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-}
+/* Native <dialog> (components/ui/Dialog): backdrop and opening animation. */
+dialog.pp-dialog::backdrop { background: rgb(5 12 24 / 0.55); animation: fade-in 160ms ease-out; }
+dialog.pp-dialog[open] { animation: pop-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+dialog.pp-drawer[open] { animation: slide-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+@media (max-width: 639px) { dialog.pp-dialog[open] { animation: fade-in 160ms ease-out; } }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.05);
-    border-radius: 10px;
-}
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 10px; }
 
-.custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 10px;
+/* Toasts (react-toastify) */
+:root {
+    --toastify-color-light: var(--color-surface);
+    --toastify-text-color-light: var(--color-ink);
+    --toastify-color-success: var(--color-brand);
+    --toastify-color-error: var(--color-negative);
+    --toastify-font-family: var(--font-sans);
 }
+.Toastify__toast { border: 1px solid var(--color-line); box-shadow: var(--shadow-pop); border-radius: 12px; font-size: 14px; }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.2);
+/* Recharts: tooltip and grid follow the theme */
+.recharts-cartesian-grid line { stroke: var(--color-line); }
+.recharts-text { fill: var(--color-ink-3); }
+.recharts-surface:focus, .recharts-wrapper:focus, .recharts-sector:focus { outline: none; }
+
+/* ================================================================ legacy pages
+   Pages not yet moved to components/ui use Tailwind's gray / indigo palette. These
+   remaps keep them on-brand (indigo -> emerald accent, violet -> navy) and readable
+   in both themes until they're rewritten. */
+:root {
+    --color-indigo-50: #ecf8f2;  --color-indigo-100: #d6f0e3; --color-indigo-200: #ade0c8;
+    --color-indigo-300: #7cccaa; --color-indigo-400: #34b386; --color-indigo-500: #059669;
+    --color-indigo-600: #047857; --color-indigo-700: #065f46; --color-indigo-800: #064e3b;
+    --color-violet-50: #eef2f8;  --color-violet-100: #dfe6f1; --color-violet-500: #2f4a75;
+    --color-violet-600: #13284a; --color-violet-700: #0b1b33;
+    --color-purple-500: #2f4a75; --color-purple-600: #13284a;
 }
 
 .modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: white;
-    border-radius: 16px;
-    outline: none;
-    padding: 0;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: var(--color-surface); border-radius: 16px; outline: none; padding: 0;
+    max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-dialog);
 }
+.modal-overlay { position: fixed; inset: 0; background-color: rgb(5 12 24 / 0.55); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+@media (max-width: 640px) { .modal { width: 90%; max-width: none; } }
 
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-}
-
-@media (max-width: 640px) {
-    .modal {
-        width: 90%;
-        max-width: none;
-    }
-}
-
-.lobster-regular {
-    font-family: "Plus Jakarta Sans", sans-serif;
-}
-
-/* ------------------------------------------------------------------ dark theme
-   The app's components use Tailwind's gray scale, white cards and soft colour tints.
-   Instead of adding dark: variants to thousands of classes, the dark theme remaps
-   those palette variables in one place:
-   - grays are mirrored (gray-50 <-> gray-900), so text and backgrounds flip together
-   - white card backgrounds become dark surfaces (text-white on buttons is untouched)
-   - pale tints (-50/-100/-200) become deep tints
-   - coloured text (-600/-700/-800) is lightened so it stays readable */
 .dark {
-    color-scheme: dark;
-    --color-gray-50: #0d0f15;
-    --color-gray-100: #171a23;
-    --color-gray-200: #252a36;
-    --color-gray-300: #343a49;
-    --color-gray-400: #5f6677;
-    --color-gray-500: #8e96a8;
-    --color-gray-600: #a9b0c0;
-    --color-gray-700: #c5cad5;
-    --color-gray-800: #dde1e8;
-    --color-gray-900: #eef0f4;
-    --color-slate-900: #eef0f4;
+    --color-gray-50: #0d1422;
+    --color-gray-100: #172236;
+    --color-gray-200: #22304a;
+    --color-gray-300: #33445f;
+    --color-gray-400: #5d6e88;
+    --color-gray-500: #8a99b0;
+    --color-gray-600: #a6b3c6;
+    --color-gray-700: #c3cddb;
+    --color-gray-800: #dbe2ec;
+    --color-gray-900: #e9eef6;
+    --color-slate-900: #e9eef6;
 
-    --color-indigo-50: #1b1a35;  --color-indigo-100: #24224a; --color-indigo-200: #302d63;
-    --color-violet-50: #1f1735;  --color-violet-100: #2a1f4a;
-    --color-purple-50: #1f1735;  --color-purple-100: #2a1f4a;
-    --color-blue-50: #0f1b2e;    --color-blue-100: #142540;
-    --color-rose-50: #2a1219;    --color-rose-100: #3a1722;   --color-rose-200: #4d1d2c;
-    --color-red-50: #2a1214;     --color-red-100: #3a171b;    --color-red-200: #4d1d22;
-    --color-green-50: #0f2219;   --color-green-100: #133026;
-    --color-emerald-50: #0f2219;
-    --color-amber-50: #261c0c;   --color-amber-100: #33260f;  --color-amber-200: #45320f;
-    --color-yellow-50: #262009;  --color-yellow-100: #332b0c;
+    --color-indigo-50: #0f2c24;  --color-indigo-100: #123528; --color-indigo-200: #174535;
+    --color-violet-50: #14233d;  --color-violet-100: #1a2c4b;
+    --color-purple-50: #14233d;  --color-purple-100: #1a2c4b;
+    --color-blue-50: #14233d;    --color-blue-100: #182a48;
+    --color-rose-50: #35161c;    --color-rose-100: #401a22;   --color-rose-200: #52202b;
+    --color-red-50: #35161c;     --color-red-100: #401a22;    --color-red-200: #52202b;
+    --color-green-50: #0f2c24;   --color-green-100: #123528;
+    --color-emerald-50: #0f2c24; --color-emerald-100: #123528;
+    --color-amber-50: #33250c;   --color-amber-100: #3d2c0e;  --color-amber-200: #4d3810;
+    --color-yellow-50: #33290b;  --color-yellow-100: #3d310d;
 }
+.dark .bg-white, .dark .via-white { --tw-gradient-via: var(--color-surface); background-color: var(--color-surface); }
+.dark input, .dark select, .dark textarea { color: var(--color-ink); }
+.dark input::placeholder, .dark textarea::placeholder { color: var(--color-ink-3); }
 
-.dark body { background-color: var(--color-gray-50); color: var(--color-gray-900); }
-.dark .bg-white, .dark .via-white { --tw-gradient-via: #12151d; background-color: #12151d; }
-.dark .modal { background: #12151d; }
-.dark input, .dark select, .dark textarea { color: var(--color-gray-900); }
-.dark input::placeholder, .dark textarea::placeholder { color: var(--color-gray-400); }
-.dark .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); }
-
-/* Lighter text shades for readability on dark surfaces */
-.dark .text-indigo-600 { color: #818cf8; }  .dark .text-indigo-700 { color: #a5b4fc; }  .dark .text-indigo-800 { color: #c7d2fe; }
-.dark .text-violet-600 { color: #a78bfa; }  .dark .text-violet-700 { color: #c4b5fd; }
-.dark .text-purple-600 { color: #c084fc; }  .dark .text-purple-700 { color: #d8b4fe; }
-.dark .text-blue-600 { color: #60a5fa; }    .dark .text-blue-700 { color: #93c5fd; }
-.dark .text-rose-600 { color: #fb7185; }    .dark .text-rose-700 { color: #fda4af; }    .dark .text-rose-800 { color: #fecdd3; }
-.dark .text-red-600 { color: #f87171; }     .dark .text-red-700 { color: #fca5a5; }
-.dark .text-green-600 { color: #4ade80; }   .dark .text-green-700 { color: #86efac; }   .dark .text-green-800 { color: #bbf7d0; }
-.dark .text-emerald-600 { color: #34d399; } .dark .text-emerald-700 { color: #6ee7b7; }
-.dark .text-amber-600 { color: #fbbf24; }   .dark .text-amber-700 { color: #fcd34d; }   .dark .text-amber-800 { color: #fde68a; }
-
-/* Recharts sets tooltip colours inline */
-.dark .recharts-default-tooltip { background-color: #171a23 !important; border-color: #343a49 !important; }
-.dark .recharts-tooltip-label, .dark .recharts-default-tooltip { color: #eef0f4 !important; }
-.dark .recharts-cartesian-grid line { stroke: #252a36; }
+.dark .text-indigo-600 { color: #4ade9f; }  .dark .text-indigo-700 { color: #6ee7b7; }  .dark .text-indigo-800 { color: #a7f3d0; }
+.dark .text-violet-600, .dark .text-violet-700, .dark .text-purple-600 { color: #a9c1ea; }
+.dark .text-blue-600 { color: #7fa9ef; }    .dark .text-blue-700 { color: #a3c1f3; }
+.dark .text-rose-600 { color: #f7838b; }    .dark .text-rose-700 { color: #f9a3a9; }    .dark .text-rose-800 { color: #fbc4c8; }
+.dark .text-red-600 { color: #f7838b; }     .dark .text-red-700 { color: #f9a3a9; }
+.dark .text-green-600 { color: #4ade9f; }   .dark .text-green-700 { color: #86efac; }   .dark .text-green-800 { color: #bbf7d0; }
+.dark .text-emerald-600 { color: #4ade9f; } .dark .text-emerald-700 { color: #6ee7b7; }
+.dark .text-amber-600 { color: #f5b94a; }   .dark .text-amber-700 { color: #f8cd6f; }   .dark .text-amber-800 { color: #fbe0a0; }

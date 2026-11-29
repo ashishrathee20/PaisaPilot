@@ -50,7 +50,9 @@ const sumIn = (docs, from, to) =>
  */
 export async function overview(userId, { months = 12 } = {}, now = new Date()) {
     await processDueRules({ userId, now });
-    const end = now;
+    // Whole of today: entries are dated at local noon, so a cutoff at the current minute
+    // would hide today's transactions every morning (and disagree with the dashboard).
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
     // One extra month back so the current month can be compared with the same month last year.
     const windowStart = new Date(now.getFullYear(), now.getMonth() - months, 1);
     const displayStart = new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
@@ -96,8 +98,8 @@ export async function overview(userId, { months = 12 } = {}, now = new Date()) {
     const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const lastMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
     const lastMonthSameDay = new Date(now.getFullYear(), now.getMonth() - 1, Math.min(now.getDate(), lastMonthDays), 23, 59, 59, 999);
-    const recentExpenses = await Expense.find({ userId, date: { $gte: lastMonthStart, $lte: now } }, { amount: 1, date: 1 }).lean();
-    const spentThisMonth = sumIn(recentExpenses, thisMonthStart, now);
+    const recentExpenses = await Expense.find({ userId, date: { $gte: lastMonthStart, $lte: end } }, { amount: 1, date: 1 }).lean();
+    const spentThisMonth = sumIn(recentExpenses, thisMonthStart, end);
     const spentSamePeriodLastMonth = sumIn(recentExpenses, lastMonthStart, lastMonthSameDay);
     const sameMonthLastYear = expByMonth.get(monthKey(new Date(now.getFullYear() - 1, now.getMonth(), 1)));
 

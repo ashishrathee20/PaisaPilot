@@ -16,7 +16,7 @@ const FIELDS = [
   ["type", "Type (Dr/Cr)"],
   ["category", "Category"],
 ];
-const select = "mt-1 w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
+const select = "mt-1 w-full rounded-lg border border-line-strong bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
 
 async function download(path, params, filename) {
   const res = await axios.get(`${API_BASE}${path}`, { params, headers: authHeaders(), responseType: "blob" });
@@ -84,42 +84,42 @@ function ImportSection() {
   const reset = () => { setFile(null); setPreview(null); setMapping(null); setResult(null); setError(""); };
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
+    <section className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)] p-5 space-y-4">
       <div className="flex items-center gap-2">
         <Upload className="w-5 h-5 text-indigo-600" />
-        <h3 className="font-semibold text-gray-900">Import a bank statement (CSV)</h3>
+        <h3 className="font-semibold text-ink">Import a bank statement (CSV)</h3>
       </div>
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-ink-3">
         Export a CSV from your bank's website and upload it here. You'll see a preview before anything is saved. Importing the
         same statement again won't create duplicates.
       </p>
 
       {!preview && (
-        <label className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gray-300 hover:border-indigo-400 p-8 cursor-pointer text-center">
+        <label className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong hover:border-indigo-400 p-8 cursor-pointer text-center">
           {busy === "preview" ? <Loader2 className="w-7 h-7 animate-spin text-indigo-500" /> : <FileSpreadsheet className="w-7 h-7 text-indigo-500" />}
-          <span className="text-sm font-medium text-gray-700">{busy === "preview" ? "Reading file…" : "Choose a .csv file"}</span>
-          <span className="text-xs text-gray-400">Up to 2 MB and 5,000 rows</span>
+          <span className="text-sm font-medium text-ink-2">{busy === "preview" ? "Reading file…" : "Choose a .csv file"}</span>
+          <span className="text-xs text-ink-3">Up to 2 MB and 5,000 rows</span>
           <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
         </label>
       )}
 
-      {error && <p role="alert" className="text-sm text-rose-700 bg-rose-50 rounded-lg px-3 py-2">{error}</p>}
+      {error && <p role="alert" className="text-sm text-negative bg-negative-soft rounded-lg px-3 py-2">{error}</p>}
 
       {preview && !result && mapping && (
         <div className="space-y-4">
-          <p className="text-sm text-gray-600">
-            <span className="font-medium text-gray-900">{file?.name}</span> · {preview.totalRows} rows. Check the columns below.
+          <p className="text-sm text-ink-2">
+            <span className="font-medium text-ink">{file?.name}</span> · {preview.totalRows} rows. Check the columns below.
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {FIELDS.map(([key, label]) => (
-              <label key={key} className="block text-xs font-medium text-gray-600">{label}
+              <label key={key} className="block text-xs font-medium text-ink-2">{label}
                 <select className={select} value={mapping[key] ?? ""} onChange={(e) => setMapping({ ...mapping, [key]: e.target.value || null })}>
                   <option value="">Not used</option>
                   {preview.headers.map((h) => <option key={h} value={h}>{h}</option>)}
                 </select>
               </label>
             ))}
-            <label className="block text-xs font-medium text-gray-600">Date format
+            <label className="block text-xs font-medium text-ink-2">Date format
               <select className={select} value={mapping.dateFormat} onChange={(e) => setMapping({ ...mapping, dateFormat: e.target.value })}>
                 <option value="DMY">DD/MM/YYYY</option>
                 <option value="MDY">MM/DD/YYYY</option>
@@ -127,7 +127,7 @@ function ImportSection() {
               </select>
             </label>
             {mapping.amount && !mapping.type && (
-              <label className="block text-xs font-medium text-gray-600">Amounts are
+              <label className="block text-xs font-medium text-ink-2">Amounts are
                 <select className={select} value={mapping.amountSign} onChange={(e) => setMapping({ ...mapping, amountSign: e.target.value })}>
                   <option value="negativeIsExpense">Negative = expense</option>
                   <option value="allExpense">All expenses</option>
@@ -141,25 +141,25 @@ function ImportSection() {
           </button>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-500 mb-2">How the first rows will be imported</p>
-            <div className="overflow-x-auto rounded-xl border border-gray-200">
+            <p className="text-xs font-medium uppercase tracking-wide text-ink-3 mb-2">How the first rows will be imported</p>
+            <div className="overflow-x-auto rounded-xl border border-line">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs">
+                <thead className="bg-surface-2 text-ink-3 text-xs">
                   <tr><th className="text-left px-3 py-2">Date</th><th className="text-left px-3 py-2">Description</th><th className="text-left px-3 py-2">Category</th><th className="text-right px-3 py-2">Amount</th></tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-line">
                   {preview.sampleParsed.slice(0, 8).map((t, i) => (
                     <tr key={i}>
-                      <td className="px-3 py-2 text-gray-600 whitespace-nowrap">{new Date(t.date).toLocaleDateString("en-IN")}</td>
-                      <td className="px-3 py-2 text-gray-900 max-w-[16rem] truncate">{t.description}</td>
-                      <td className="px-3 py-2 text-gray-600">{t.category}</td>
-                      <td className={`px-3 py-2 text-right font-medium whitespace-nowrap ${t.type === "income" ? "text-green-600" : "text-rose-600"}`}>
+                      <td className="px-3 py-2 text-ink-2 whitespace-nowrap">{new Date(t.date).toLocaleDateString("en-IN")}</td>
+                      <td className="px-3 py-2 text-ink max-w-[16rem] truncate">{t.description}</td>
+                      <td className="px-3 py-2 text-ink-2">{t.category}</td>
+                      <td className={`px-3 py-2 text-right font-medium whitespace-nowrap ${t.type === "income" ? "text-positive" : "text-negative"}`}>
                         {t.type === "income" ? "+" : "-"}{formatINR(t.amount)}
                       </td>
                     </tr>
                   ))}
                   {preview.sampleParsed.length === 0 && (
-                    <tr><td colSpan={4} className="px-3 py-4 text-center text-gray-500">No rows could be read with these columns.</td></tr>
+                    <tr><td colSpan={4} className="px-3 py-4 text-center text-ink-3">No rows could be read with these columns.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -172,8 +172,8 @@ function ImportSection() {
           </div>
 
           <div className="flex justify-end gap-2">
-            <button onClick={reset} className="px-4 py-2 rounded-xl text-sm text-gray-600 hover:bg-gray-100">Cancel</button>
-            <button onClick={commit} disabled={busy !== "" || !mapping.date} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-violet-600 disabled:opacity-50">
+            <button onClick={reset} className="h-10 px-4 rounded-[10px] text-sm font-semibold border border-line bg-surface text-ink hover:bg-surface-2">Cancel</button>
+            <button onClick={commit} disabled={busy !== "" || !mapping.date} className="flex items-center gap-2 h-10 px-4 rounded-[10px] text-sm font-semibold bg-btn-primary text-btn-primary-ink hover:bg-btn-primary-hover shadow-sm disabled:opacity-50">
               {busy === "commit" && <Loader2 className="w-4 h-4 animate-spin" />} Import {preview.totalRows} rows
             </button>
           </div>
@@ -183,7 +183,7 @@ function ImportSection() {
       {result && (
         <div className="space-y-3">
           <div className="flex items-start gap-3 rounded-xl bg-green-50 p-4">
-            <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-positive shrink-0 mt-0.5" />
             <div className="text-sm text-green-800">
               <p className="font-medium">Imported {result.imported} transactions ({result.importedIncome} income, {result.importedExpenses} expenses).</p>
               {result.duplicatesSkipped > 0 && <p>{result.duplicatesSkipped} were already imported earlier and were skipped.</p>}
@@ -191,12 +191,12 @@ function ImportSection() {
             </div>
           </div>
           {result.rejected.length > 0 && (
-            <div className="overflow-x-auto rounded-xl border border-gray-200">
+            <div className="overflow-x-auto rounded-xl border border-line">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs"><tr><th className="text-left px-3 py-2">Row</th><th className="text-left px-3 py-2">Reason</th><th className="text-left px-3 py-2">Values</th></tr></thead>
-                <tbody className="divide-y divide-gray-100">
+                <thead className="bg-surface-2 text-ink-3 text-xs"><tr><th className="text-left px-3 py-2">Row</th><th className="text-left px-3 py-2">Reason</th><th className="text-left px-3 py-2">Values</th></tr></thead>
+                <tbody className="divide-y divide-line">
                   {result.rejected.map((r) => (
-                    <tr key={r.row}><td className="px-3 py-2 text-gray-600">{r.row}</td><td className="px-3 py-2 text-rose-700">{r.reason}</td><td className="px-3 py-2 text-gray-500 max-w-[18rem] truncate">{r.values.join(" · ")}</td></tr>
+                    <tr key={r.row}><td className="px-3 py-2 text-ink-2">{r.row}</td><td className="px-3 py-2 text-negative">{r.reason}</td><td className="px-3 py-2 text-ink-3 max-w-[18rem] truncate">{r.values.join(" · ")}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -240,32 +240,32 @@ function ExportSection() {
   ];
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
+    <section className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)] p-5 space-y-4">
       <div className="flex items-center gap-2">
         <Download className="w-5 h-5 text-indigo-600" />
-        <h3 className="font-semibold text-gray-900">Export & reports</h3>
+        <h3 className="font-semibold text-ink">Export & reports</h3>
       </div>
       <div className="flex flex-wrap gap-2">
         {presets.map(([label, a, b]) => (
-          <button key={label} onClick={() => { setFrom(isoDay(a)); setTo(isoDay(b)); }} className="text-xs rounded-full border border-gray-300 px-3 py-1.5 text-gray-600 hover:border-indigo-400 hover:text-indigo-700">
+          <button key={label} onClick={() => { setFrom(isoDay(a)); setTo(isoDay(b)); }} className="text-xs rounded-full border border-line-strong px-3 py-1.5 text-ink-2 hover:border-indigo-400 hover:text-indigo-700">
             {label}
           </button>
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3 max-w-md">
-        <label className="block text-xs font-medium text-gray-600">From<input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className={select} /></label>
-        <label className="block text-xs font-medium text-gray-600">To<input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className={select} /></label>
+        <label className="block text-xs font-medium text-ink-2">From<input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className={select} /></label>
+        <label className="block text-xs font-medium text-ink-2">To<input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className={select} /></label>
       </div>
-      {error && <p role="alert" className="text-sm text-rose-700 bg-rose-50 rounded-lg px-3 py-2">{error}</p>}
+      {error && <p role="alert" className="text-sm text-negative bg-negative-soft rounded-lg px-3 py-2">{error}</p>}
       <div className="flex flex-wrap gap-2">
-        <button onClick={() => run("csv")} disabled={busy !== ""} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-gray-300 text-gray-700 hover:border-indigo-400 hover:text-indigo-700 disabled:opacity-50">
+        <button onClick={() => run("csv")} disabled={busy !== ""} className="flex items-center gap-2 h-10 px-4 rounded-[10px] text-sm font-semibold border border-line-strong text-ink-2 hover:border-indigo-400 hover:text-indigo-700 disabled:opacity-50">
           {busy === "csv" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />} Transactions (CSV)
         </button>
-        <button onClick={() => run("pdf")} disabled={busy !== ""} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-violet-600 disabled:opacity-50">
+        <button onClick={() => run("pdf")} disabled={busy !== ""} className="flex items-center gap-2 h-10 px-4 rounded-[10px] text-sm font-semibold bg-btn-primary text-btn-primary-ink hover:bg-btn-primary-hover shadow-sm disabled:opacity-50">
           {busy === "pdf" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />} Summary report (PDF)
         </button>
       </div>
-      <p className="text-xs text-gray-400">The PDF includes totals, savings rate, spending by category, a month-by-month table and your largest expenses.</p>
+      <p className="text-xs text-ink-3">The PDF includes totals, savings rate, spending by category, a month-by-month table and your largest expenses.</p>
     </section>
   );
 }
@@ -274,8 +274,8 @@ export default function ImportExport() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">Import & export</h2>
-        <p className="text-sm text-gray-500">Scan receipts, bring in bank statements, and download your data or a summary report.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px]">Import & export</h1>
+        <p className="text-sm text-ink-3">Scan receipts, bring in bank statements, and download your data or a summary report.</p>
       </div>
       <ReceiptScanner />
       <ImportSection />

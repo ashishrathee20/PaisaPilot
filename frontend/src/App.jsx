@@ -1,35 +1,25 @@
-import React, { useEffect, useState } from "react";
-import {
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
-import Layout from "./components/Layout";
-import Dashboard from "./pages/Dashboard";
+import React, { lazy, useEffect, useState } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import axios from "axios";
+import AppShell from "./components/shell/AppShell";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
-import axios from "axios";
-import Income from "./pages/Income";
-import Expense from "./pages/Expense";
-import Profile from "./pages/Profile";
-import Budgets from "./pages/Budgets";
-import Recurring from "./pages/Recurring";
-import Goals from "./pages/Goals";
-import ImportExport from "./pages/ImportExport";
-import Insights from "./pages/Insights";
-import NetWorth from "./pages/NetWorth";
 import Landing from "./pages/Landing";
-import Accounts from "./pages/Accounts";
 import { API_ORIGIN as API_URL } from "./lib/api";
 
-
-// to get transaction from localstorage
-const getTransactionsFromStorage = () => {
-  const saved = localStorage.getItem("transactions");
-  return saved ? JSON.parse(saved) : [];
-};
+// Signed-in pages are split into separate chunks and loaded on first visit.
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Transactions = lazy(() => import("./pages/Transactions"));
+const Income = lazy(() => import("./pages/Income"));
+const Expense = lazy(() => import("./pages/Expense"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Budgets = lazy(() => import("./pages/Budgets"));
+const Recurring = lazy(() => import("./pages/Recurring"));
+const Goals = lazy(() => import("./pages/Goals"));
+const ImportExport = lazy(() => import("./pages/ImportExport"));
+const Insights = lazy(() => import("./pages/Insights"));
+const NetWorth = lazy(() => import("./pages/NetWorth"));
+const Accounts = lazy(() => import("./pages/Accounts"));
 
 // to protect the routes
 const ProtectedRoute = ({ user, children }) => {
@@ -56,7 +46,6 @@ const ScrollToTop = () => {
 const App = () => {
   const [user, setUser] = useState(null);
   const [, setToken] = useState(null);
-  const [transactions, setTransactions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -152,23 +141,9 @@ const App = () => {
         console.error("error bootstrapping auth:", err);
       } finally {
         setIsLoading(false);
-
-        try {
-          setTransactions(getTransactionsFromStorage());
-        } catch (txErr) {
-          console.error("Error loading transactions:", txErr);
-        }
       }
     })();
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("transactions", JSON.stringify(transactions));
-    } catch (err) {
-      console.error("error saving transactions:", err);
-    }
-  }, [transactions]);
 
   const handleLogin = (userData, remember = false, tokenFromApi = null) => {
     persistAuth(userData, tokenFromApi, remember);
@@ -185,25 +160,10 @@ const App = () => {
     navigate("/login");
   };
 
-  // transaction helpers
-  const addTransaction = (newTransaction) =>
-    setTransactions((p) => [newTransaction, ...p]);
-  const editTransaction = (id, updatedTransaction) =>
-    setTransactions((p) =>
-      p.map((t) => (t.id === id ? { ...updatedTransaction, id } : t)),
-    );
-  const deleteTransaction = (id) =>
-    setTransactions((p) => p.filter((t) => t.id !== id));
-  const refreshTransactions = () =>
-    setTransactions(getTransactionsFromStorage());
-
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="flex flex-col items-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
-        </div>
+      <div className="grid min-h-dvh place-items-center bg-canvas" role="status" aria-label="Loading">
+        <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-line border-t-brand" />
       </div>
     );
   }
@@ -220,54 +180,14 @@ const App = () => {
         <Route
           element={
             <ProtectedRoute user={user}>
-              <Layout
-                user={user}
-                onLogout={handleLogout}
-                transactions={transactions}
-                addTransaction={addTransaction}
-                editTransaction={editTransaction}
-                deleteTransaction={deleteTransaction}
-                refreshTransactions={refreshTransactions}
-              />
+              <AppShell user={user} onLogout={handleLogout} />
             </ProtectedRoute>
           }
         >
-          <Route
-            path="/"
-            element={<Dashboard />}
-            transactions={transactions}
-            addTransaction={addTransaction}
-            editTransaction={editTransaction}
-            deleteTransaction={deleteTransaction}
-            refreshTransactions={refreshTransactions}
-          />
-
-          <Route
-            path="/income"
-            element={
-              <Income
-                transactions={transactions}
-                addTransaction={addTransaction}
-                editTransaction={editTransaction}
-                deleteTransaction={deleteTransaction}
-                refreshTransactions={refreshTransactions}
-              />
-            }
-          />
-
-          <Route
-            path="/expense"
-            element={
-              <Expense
-                transactions={transactions}
-                addTransaction={addTransaction}
-                editTransaction={editTransaction}
-                deleteTransaction={deleteTransaction}
-                refreshTransactions={refreshTransactions}
-              />
-            }
-          />
-
+          <Route path="/" element={<Dashboard user={user} />} />
+          <Route path="/transactions" element={<Transactions />} />
+          <Route path="/income" element={<Income />} />
+          <Route path="/expense" element={<Expense />} />
           <Route path="/budgets" element={<Budgets />} />
           <Route path="/recurring" element={<Recurring />} />
           <Route path="/goals" element={<Goals />} />
@@ -275,17 +195,7 @@ const App = () => {
           <Route path="/insights" element={<Insights />} />
           <Route path="/networth" element={<NetWorth />} />
           <Route path="/accounts" element={<Accounts />} />
-
-          <Route
-            path="/profile"
-            element={
-              <Profile
-                user={user}
-                onUpdateProfile={updateUserData}
-                onLogout={handleLogout}
-              />
-            }
-          />
+          <Route path="/profile" element={<Profile user={user} onUpdateProfile={updateUserData} onLogout={handleLogout} />} />
         </Route>
 
         <Route

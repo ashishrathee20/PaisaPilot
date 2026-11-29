@@ -122,6 +122,19 @@ describe("analytics API", () => {
         expect(o.byWeekday).toHaveLength(7);
     });
 
+    it("counts everything dated today, even later than the current time", async () => {
+        const user = await registerUser();
+        const userId = new mongoose.Types.ObjectId(user.id);
+        const lateTonight = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 30);
+        await Expense.insertMany([
+            { userId, description: "Dinner", amount: 750, category: "Food", date: lateTonight },
+            { userId, description: "Tomorrow", amount: 999, category: "Food", date: dayOffset(1) },
+        ]);
+        const o = (await user.get("/api/analytics/overview?months=3")).body.data;
+        expect(o.comparison.spentThisMonth).toBe(750); // tonight counts, tomorrow doesn't
+        expect(o.cashFlow.at(-1).expense).toBe(750);
+    });
+
     it("validates parameters and isolates users", async () => {
         const alice = await registerUser();
         const bob = await registerUser();
