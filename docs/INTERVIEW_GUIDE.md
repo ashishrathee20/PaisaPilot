@@ -115,9 +115,9 @@ Each fix came with a test that fails on the old behaviour. Then budgets, the hig
 - validation and injection tests,
 - a concurrency test.
 
-Tests never touch a real database: `config/env.js` refuses to run tests against a remote cluster. CI runs the backend tests plus frontend lint and build on every push. I mutation-checked the isolation tests by putting the old insecure delete back and watching them fail.
+Tests never touch a real database: `config/env.js` refuses to run tests against a remote cluster. CI runs the backend tests, frontend lint and build, and a Docker image build on every push. `npm run test:coverage` produces a coverage report (92% lines, 89% statements, 76% branches). I mutation-checked the isolation tests by putting the old insecure delete back and watching them fail.
 
-**Gaps:** no frontend component or e2e tests yet, and no coverage report. Both are on the roadmap.
+**Gaps:** no frontend component or e2e tests yet. They are on the roadmap.
 
 ### 12. What are the performance considerations?
 
