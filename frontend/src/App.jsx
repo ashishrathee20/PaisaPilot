@@ -20,6 +20,7 @@ import Goals from "./pages/Goals";
 import ImportExport from "./pages/ImportExport";
 import Insights from "./pages/Insights";
 import NetWorth from "./pages/NetWorth";
+import Landing from "./pages/Landing";
 import { API_ORIGIN as API_URL } from "./lib/api";
 
 
@@ -36,7 +37,7 @@ const ProtectedRoute = ({ user, children }) => {
   const hasToken = localToken || sessionToken;
 
   if (!user || !hasToken) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/welcome" replace />;
   }
   return children;
 };
@@ -211,6 +212,7 @@ const App = () => {
       <ScrollToTop />
 
       <Routes>
+        <Route path="/welcome" element={user ? <Navigate to="/" replace /> : <Landing />} />
         <Route path="/login" element={<Login onLogin={handleLogin} />} />
         <Route path="/signup" element={<Signup onSignup={handleSignup} />} />
 
@@ -286,7 +288,7 @@ const App = () => {
 
         <Route
           path="*"
-          element={<Navigate to={user ? "/" : "/login"} replace />}
+          element={<Navigate to={user ? "/" : "/welcome"} replace />}
         />
       </Routes>
     </>
