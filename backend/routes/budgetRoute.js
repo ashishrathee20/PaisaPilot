@@ -1,5 +1,6 @@
 import express from "express";
 import authMiddleware from "../middleware/auth.js";
+import materializeRecurring from "../middleware/materializeRecurring.js";
 import { validate } from "../middleware/validate.js";
 import { idParams } from "../validators/common.js";
 import {
@@ -11,7 +12,7 @@ import {
 import * as c from "../controllers/budgetController.js";
 
 const budgetRouter = express.Router();
-budgetRouter.use(authMiddleware);
+budgetRouter.use(authMiddleware, materializeRecurring);
 
 budgetRouter.get("/", validate({ query: listBudgetsQuery }), c.list);
 budgetRouter.get("/suggestions", c.suggestions);

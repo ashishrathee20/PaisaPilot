@@ -1,5 +1,6 @@
 import express from "express";
 import authMiddleware from "../middleware/auth.js";
+import materializeRecurring from "../middleware/materializeRecurring.js";
 import { validate } from "../middleware/validate.js";
 import { idParams } from "../validators/common.js";
 import { createTransactionBody, overviewQuery, updateTransactionBody } from "../validators/transactionValidators.js";
@@ -13,7 +14,7 @@ import {
 } from "../controllers/incomeController.js";
 
 const incomeRouter = express.Router();
-incomeRouter.use(authMiddleware);
+incomeRouter.use(authMiddleware, materializeRecurring);
 
 incomeRouter.post("/add", validate({ body: createTransactionBody }), addIncome);
 incomeRouter.get("/get", getAllIncome);

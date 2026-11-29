@@ -12,6 +12,9 @@ export function buildTransactionSchema(type) {
             date: { type: Date, required: true },
             userId: { type: mongoose.Schema.Types.ObjectId, ref: "user", required: true },
             type: { type: String, default: type },
+            // Set only on entries generated from a recurring rule.
+            recurringRuleId: { type: mongoose.Schema.Types.ObjectId, ref: "recurringRule" },
+            occurrenceDate: { type: Date },
         },
         { timestamps: true },
     );
@@ -19,6 +22,12 @@ export function buildTransactionSchema(type) {
     // Every query is scoped by userId and usually sorted / filtered by date.
     schema.index({ userId: 1, date: -1 });
     schema.index({ userId: 1, category: 1, date: -1 });
+    // Idempotency for recurring rules: one entry per (rule, occurrence), even if
+    // generation runs twice concurrently or is retried after a crash.
+    schema.index(
+        { recurringRuleId: 1, occurrenceDate: 1 },
+        { unique: true, partialFilterExpression: { recurringRuleId: { $exists: true } } },
+    );
 
     return schema;
 }

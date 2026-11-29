@@ -31,7 +31,9 @@ The project is being developed incrementally towards a production-grade personal
 | CI | ✅ Passing | GitHub Actions runs backend tests and frontend lint + build on every push |
 | Accounts & wallets, transfers, refunds | ⏳ Planned | See roadmap |
 | CSV / bank statement import, receipt OCR | ⏳ Planned | See roadmap |
-| Recurring payments, bills & EMIs, goals, net worth | ⏳ Planned | See roadmap |
+| Recurring payments, bills & EMIs | ✅ Implemented | Daily/weekly/monthly/yearly rules generate entries when due (on read + hourly scheduler); idempotent via a unique (rule, occurrence) index; month-end clamping; pause skips the paused period; end dates for EMIs; monthly/yearly commitment totals |
+| Savings goals | ✅ Implemented | Targets, contributions, required monthly amount for a target date, completion estimate from recent pace (only with enough history) |
+| Net worth | ⏳ Planned | See roadmap |
 | Forecasting, advanced analytics, PDF reports | ⏳ Planned | See roadmap |
 | Dark mode | ✅ Implemented | Toggle in the top bar; follows the system setting until you choose; no flash on load |
 | Landing page, full UI redesign | ⏳ Planned | See roadmap |
@@ -157,6 +159,11 @@ All private routes need `Authorization: Bearer <token>`. Errors share one shape:
 | PATCH | `/api/budgets/:id/status` | `{ status: "active" \| "paused" }` |
 | DELETE | `/api/budgets/:id` | Archive (soft delete) |
 | GET | `/api/budgets/suggestions` | Suggested monthly limits from the last 3 complete months |
+| GET · POST | `/api/recurring` | List rules (with upcoming dates and commitment totals) · create a rule (backfills anything already due) |
+| PUT · PATCH | `/api/recurring/:id` · `/api/recurring/:id/status` | Edit amount/description/category/end date · pause, resume or cancel |
+| GET · POST | `/api/goals` | List goals with progress · create a goal |
+| PUT · DELETE | `/api/goals/:id` | Edit or archive · delete |
+| POST · DELETE | `/api/goals/:id/contributions[/:contributionId]` | Add · remove a contribution |
 | POST | `/api/ai/chat` | `{ messages: [{ role, content }] }` → `{ reply }` |
 
 Example budget response item:

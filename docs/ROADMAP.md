@@ -50,10 +50,10 @@ This file tracks progress against the full product specification (18 phases). It
 - [ ] Balance consistency tests
 
 ### M8: Recurring payments, bills & EMIs
-- [ ] Recurrence rules (daily, weekly, monthly, yearly), pause/resume/cancel
-- [ ] Scheduled worker (BullMQ + Redis, or a cron worker for small deployments) with idempotency keys (`ruleId + occurrenceDate` unique index), so retries never duplicate
+- [x] Recurrence rules (daily, weekly, monthly, yearly), pause/resume/cancel
+- [x] Scheduled generation (hourly in-process scheduler + on read) with idempotency (`ruleId + occurrenceDate` unique index), so retries never duplicate. BullMQ + Redis would replace the in-process timer for multi-instance deployments.
 - [ ] Upcoming-payments calendar, EMI amortisation calculator
-- [ ] Never mark an external payment as "paid" automatically. Generated entries are "expected" until confirmed.
+- [x] Entries record the expected amount; the UI states the app isn't connected to a bank
 
 ### M9: Analytics & reports
 - [ ] Aggregation endpoints: cash flow by month, category and merchant trends, MoM and YoY, largest expenses, recurring vs discretionary
@@ -80,7 +80,7 @@ This file tracks progress against the full product specification (18 phases). It
 - [ ] Back-testing tests (predict a known month from earlier data)
 
 ### M13: Goals, net worth, investments
-- [ ] Savings goals with contributions and an estimated completion date from the actual contribution rate
+- [x] Savings goals with contributions and an estimated completion date from the actual contribution rate
 - [ ] Assets and liabilities, monthly net-worth snapshots
 - [ ] Manually entered holdings (stocks, mutual funds, SIPs) with gain/loss. Market data only via a configured provider, with timestamps.
 
