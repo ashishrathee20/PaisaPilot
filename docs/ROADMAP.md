@@ -126,6 +126,6 @@ This file tracks progress against the full product specification (18 phases). It
 | 13 Indian features | 🟡 INR formatting. FY, UPI, GST and EMI pending. |
 | 14 Security | 🟡 Major issues fixed. Cookies, refresh tokens and reset pending. |
 | 15 Performance | 🟡 Indexes, compression, aggregation for budgets. Pagination and code splitting pending. |
-| 16 Testing | 🟡 Backend 48 tests + CI. Frontend and e2e pending. |
+| 16 Testing | 🟡 Backend 108 tests, 92% line coverage, CI. Frontend and e2e pending. |
 | 17 DevOps | 🟡 Deployed (Vercel + Render + Atlas), CI passing, env validation, health checks. Docker pending. |
 | 18 Docs | 🟡 README, roadmap and interview guide. Screenshots and OpenAPI pending. |

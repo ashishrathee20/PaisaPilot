@@ -27,7 +27,7 @@ The project is being developed incrementally towards a production-grade personal
 | Excel export | ✅ Implemented | Generated in memory per request |
 | INR formatting | ✅ Implemented | ₹ with Indian digit grouping (₹1,23,456) |
 | AI Help assistant | ✅ Implemented (optional) | Google Gemini (free tier) or Claude, chosen in `.env`; backend-only key; read-only; sees a 12-month summary and budget status; disabled cleanly when no key is set |
-| Automated tests | ✅ Implemented | 48 backend tests (unit + API + cross-user isolation + AI with a mocked provider) |
+| Automated tests | ✅ Implemented | 108 backend tests (unit + API + cross-user isolation + concurrency + AI with a mocked provider), 92% line coverage |
 | CI | ✅ Passing | GitHub Actions runs backend tests and frontend lint + build on every push |
 | Accounts & transfers | ✅ Implemented | Bank/cash/card/wallet accounts with opening balances; transfers are single atomic documents and never income or spending; untagged transactions belong to the default account (no data migration needed); one default per user enforced by a partial unique index; ownership checked when tagging transactions |
 | Refunds | ⏳ Planned | See roadmap |
@@ -259,7 +259,7 @@ The server validates these at startup and exits with a clear message if somethin
 ## Testing
 
 ```bash
-cd backend && npm test        # 48 tests, in-memory MongoDB and a fake AI provider; no real database or AI calls
+cd backend && npm test        # 108 tests, in-memory MongoDB and a fake AI provider; no real database or AI calls
 cd frontend && npm run lint && npm run build
 ```
 
@@ -273,7 +273,7 @@ What the backend suite covers:
 - **Platform:** health and readiness, security headers, CORS allowlist, JSON error format.
 - **AI:** only the requesting user's data reaches the provider, exact paise totals, history sanitising, refusal and error mapping (with a fake provider).
 
-The suite passes with `TZ=Asia/Kolkata` and `TZ=UTC`. `npm run test:coverage` reports **84% line coverage** of the backend (81% statements, 64% branches; `server.js` and scripts excluded).
+The suite passes with `TZ=Asia/Kolkata` and `TZ=UTC`. `npm run test:coverage` reports **92% line coverage** of the backend (89% statements, 76% branches; `server.js` and scripts excluded).
 
 ---
 

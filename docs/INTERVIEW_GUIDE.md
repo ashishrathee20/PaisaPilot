@@ -107,7 +107,7 @@ Each fix came with a test that fails on the old behaviour. Then budgets, the hig
 
 ### 11. How is it tested?
 
-44 backend tests with Vitest, Supertest and mongodb-memory-server:
+108 backend tests (92% line coverage) with Vitest, Supertest and mongodb-memory-server:
 
 - unit tests for money and date logic,
 - API tests for every route group,
