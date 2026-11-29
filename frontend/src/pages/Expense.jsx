@@ -30,6 +30,7 @@ import { getTimeFrameRange, generateChartPoints } from "../components/Helpers";
 import { CATEGORY_ICONS } from "../assets/color";
 import { expensePageStyles as styles } from "../assets/dummyStyles";
 import { API_BASE, getToken } from "../lib/api";
+import { localISODate } from "../lib/format";
 
 
 /**
@@ -78,10 +79,10 @@ const ExpensePage = () => {
     description: "",
     amount: "",
     category: "Food",
-    date: new Date().toISOString().split("T")[0],
+    date: localISODate(),
   });
   const [newTransaction, setNewTransaction] = useState({
-    date: new Date().toISOString().split("T")[0],
+    date: localISODate(),
     description: "",
     amount: "",
     type: "expense",
@@ -314,7 +315,7 @@ const ExpensePage = () => {
       }
 
       setNewTransaction({
-        date: new Date().toISOString().split("T")[0],
+        date: localISODate(),
         description: "",
         amount: "",
         type: "expense",
@@ -390,7 +391,7 @@ const ExpensePage = () => {
         }));
         exportToExcel(
           exportData,
-          `expenses_${new Date().toISOString().slice(0, 10)}`,
+          `expenses_${localISODate()}`,
         );
       } catch (e) {
         console.error("Fallback export failed:", e);

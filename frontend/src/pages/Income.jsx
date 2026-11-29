@@ -31,6 +31,7 @@ import { getTimeFrameRange, generateChartPoints } from "../components/Helpers";
 import { INCOME_COLORS, CATEGORY_ICONS_Inc } from "../assets/color";
 import { incomeStyles as styles } from "../assets/dummyStyles";
 import { API_BASE, getToken } from "../lib/api";
+import { localISODate } from "../lib/format";
 
 
 //helps in converting date to ISO time
@@ -189,7 +190,7 @@ const Income = () => {
     range: "monthly",
   });
   const [newTransaction, setNewTransaction] = useState({
-    date: new Date().toISOString().split("T")[0],
+    date: localISODate(),
     description: "",
     amount: "",
     type: "income",
@@ -199,7 +200,7 @@ const Income = () => {
     description: "",
     amount: "",
     category: "Salary",
-    date: new Date().toISOString().split("T")[0],
+    date: localISODate(),
   });
 
   //to get the token from localstorage
@@ -367,7 +368,7 @@ const Income = () => {
       await fetchOverview(timeFrame ?? "monthly");
 
       setNewTransaction({
-        date: new Date().toISOString().split("T")[0],
+        date: localISODate(),
         description: "",
         amount: "",
         type: "income",
@@ -488,7 +489,7 @@ const Income = () => {
         }));
         exportToExcel(
           exportData,
-          `income_${new Date().toISOString().slice(0, 10)}`,
+          `income_${localISODate()}`,
         );
       } catch (e) {
         console.error("Fallback export failed:", e);

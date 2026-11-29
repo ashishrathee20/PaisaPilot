@@ -17,6 +17,8 @@ import aiRouter from "./routes/aiRoute.js";
 import budgetRouter from "./routes/budgetRoute.js";
 import recurringRouter from "./routes/recurringRoute.js";
 import goalRouter from "./routes/goalRoute.js";
+import importRouter from "./routes/importRoute.js";
+import reportRouter from "./routes/reportRoute.js";
 
 // Builds the Express app without connecting to the database or listening,
 // so tests can exercise it with supertest against an in-memory MongoDB.
@@ -64,6 +66,8 @@ export function createApp() {
     app.use("/api/budgets", budgetRouter);
     app.use("/api/recurring", recurringRouter);
     app.use("/api/goals", goalRouter);
+    app.use("/api/import", importRouter);
+    app.use("/api/reports", reportRouter);
 
     app.get("/", (req, res) => res.send("API WORKING"));
 

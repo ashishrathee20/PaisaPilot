@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { CheckCircle2, Loader2, PiggyBank, Plus, Trash2, X } from "lucide-react";
 import { API_BASE, authHeaders } from "../lib/api";
-import { formatINR } from "../lib/format";
+import { formatINR, localISODate } from "../lib/format";
 
 const api = {
   list: () => axios.get(`${API_BASE}/goals`, { headers: authHeaders() }),
@@ -76,7 +76,7 @@ function NewGoal({ onClose, onSaved }) {
 }
 
 function Contribute({ goal, onClose, onSaved }) {
-  const [f, setF] = useState({ amount: "", date: new Date().toISOString().slice(0, 10), note: "" });
+  const [f, setF] = useState({ amount: "", date: localISODate(), note: "" });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const submit = async (e) => {
@@ -97,7 +97,7 @@ function Contribute({ goal, onClose, onSaved }) {
             <input required type="number" min="0.01" step="0.01" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} className={input} />
           </label>
           <label className="block"><span className="text-sm font-medium text-gray-700">Date</span>
-            <input required type="date" max={new Date().toISOString().slice(0, 10)} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} className={input} />
+            <input required type="date" max={localISODate()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} className={input} />
           </label>
         </div>
         <label className="block"><span className="text-sm font-medium text-gray-700">Note <span className="font-normal text-gray-400">(optional)</span></span>

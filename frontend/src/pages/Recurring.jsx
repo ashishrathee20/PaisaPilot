@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { CalendarClock, Loader2, Pause, Pencil, Play, Plus, Repeat, Trash2, X } from "lucide-react";
 import { API_BASE, authHeaders } from "../lib/api";
-import { formatINR } from "../lib/format";
+import { formatINR, localISODate } from "../lib/format";
 
 const EXPENSE_CATEGORIES = ["Housing", "Utilities", "Entertainment", "Food", "Transport", "Shopping", "Healthcare", "Other"];
 const INCOME_CATEGORIES = ["Salary", "Freelance", "Investment", "Bonus", "Other"];
@@ -16,7 +16,7 @@ const api = {
 };
 const errMsg = (e, f) => e?.response?.data?.message || f;
 const fmtDate = (d) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-const todayInput = () => new Date().toISOString().slice(0, 10);
+const todayInput = () => localISODate();
 
 function RuleForm({ initial, onCancel, onSaved }) {
   const isEdit = Boolean(initial?._id);

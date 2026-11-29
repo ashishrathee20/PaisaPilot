@@ -30,11 +30,13 @@ The project is being developed incrementally towards a production-grade personal
 | Automated tests | ✅ Implemented | 48 backend tests (unit + API + cross-user isolation + AI with a mocked provider) |
 | CI | ✅ Passing | GitHub Actions runs backend tests and frontend lint + build on every push |
 | Accounts & wallets, transfers, refunds | ⏳ Planned | See roadmap |
-| CSV / bank statement import, receipt OCR | ⏳ Planned | See roadmap |
+| CSV / bank statement import | ✅ Implemented | Preview with auto-detected columns (debit/credit or signed amount, Dr/Cr), Indian date/amount formats, UPI narration cleanup, merchant-based categories, rejected-row report; re-importing is safe (per-user fingerprint unique index) |
+| Receipt OCR | ⏳ Planned | See roadmap |
 | Recurring payments, bills & EMIs | ✅ Implemented | Daily/weekly/monthly/yearly rules generate entries when due (on read + hourly scheduler); idempotent via a unique (rule, occurrence) index; month-end clamping; pause skips the paused period; end dates for EMIs; monthly/yearly commitment totals |
 | Savings goals | ✅ Implemented | Targets, contributions, required monthly amount for a target date, completion estimate from recent pace (only with enough history) |
 | Net worth | ⏳ Planned | See roadmap |
-| Forecasting, advanced analytics, PDF reports | ⏳ Planned | See roadmap |
+| Reports | ✅ Implemented | CSV export (formula-injection safe) and PDF summary (totals, savings rate, categories, month by month, largest expenses) for any period, incl. Indian financial year |
+| Forecasting, advanced analytics | ⏳ Planned | See roadmap |
 | Dark mode | ✅ Implemented | Toggle in the top bar; follows the system setting until you choose; no flash on load |
 | Landing page, full UI redesign | ⏳ Planned | See roadmap |
 | Deployment | ✅ Live | Frontend on Vercel, API on Render, MongoDB Atlas. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
@@ -164,6 +166,10 @@ All private routes need `Authorization: Bearer <token>`. Errors share one shape:
 | GET · POST | `/api/goals` | List goals with progress · create a goal |
 | PUT · DELETE | `/api/goals/:id` | Edit or archive · delete |
 | POST · DELETE | `/api/goals/:id/contributions[/:contributionId]` | Add · remove a contribution |
+| POST | `/api/import/preview` | Multipart `file` (CSV ≤ 2 MB, ≤ 5,000 rows) [+ `mapping`] → detected columns, sample rows, parsed preview |
+| POST | `/api/import/commit` | Multipart `file` + `mapping` → imported / duplicates skipped / rejected rows |
+| GET | `/api/reports/transactions.csv?from=&to=` | Transactions as CSV |
+| GET | `/api/reports/summary.pdf?from=&to=` | PDF summary report |
 | POST | `/api/ai/chat` | `{ messages: [{ role, content }] }` → `{ reply }` |
 
 Example budget response item:

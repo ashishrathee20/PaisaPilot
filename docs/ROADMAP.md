@@ -37,11 +37,11 @@ This file tracks progress against the full product specification (18 phases). It
 - [ ] Fix the two remaining React-hook lint warnings
 
 ### M6: CSV import & export
-- [ ] Upload (multer, size and type limits, content sniffing), column mapping UI, preview
-- [ ] Normalise dates and amounts, debit/credit columns, and UPI descriptions
-- [ ] Duplicate detection: fingerprint = hash(normalised merchant, date, amount, account) with a unique index. Re-importing the same file creates nothing.
-- [ ] Import summary with a rejected-rows report
-- [ ] Tests with fixture CSVs, including Indian bank formats
+- [x] Upload (multer, memory only, size/type limits, binary sniffing), column mapping UI, preview
+- [x] Normalise dates and amounts, debit/credit columns, Dr/Cr suffixes, and UPI/NEFT descriptions
+- [x] Duplicate detection: fingerprint = hash(type, date, amount, normalised description, in-file ordinal) with a per-user unique index. Re-importing the same file creates nothing.
+- [x] Import summary with a rejected-rows report
+- [x] Tests with fixture CSVs, including Indian bank formats
 
 ### M7: Accounts, transfers, refunds
 - [ ] `Account` model (bank, cash, card, wallet) with opening balance
@@ -57,8 +57,8 @@ This file tracks progress against the full product specification (18 phases). It
 
 ### M9: Analytics & reports
 - [ ] Aggregation endpoints: cash flow by month, category and merchant trends, MoM and YoY, largest expenses, recurring vs discretionary
-- [ ] Financial-year (April–March) reports
-- [ ] CSV and PDF report downloads
+- [x] Financial-year (April–March) report preset
+- [x] CSV and PDF report downloads
 - [ ] Index review based on real query plans (`explain()`), with before/after timings
 
 ### M10: AI assistant v2
@@ -70,7 +70,7 @@ This file tracks progress against the full product specification (18 phases). It
 - [x] Tests with a mocked provider
 
 ### M11: Smart categorisation
-- [ ] Merchant → category rules (system and per-user), UPI description parser
+- [x] Merchant → category rules (system), UPI description parser · [ ] per-user rules
 - [ ] Learn from user corrections as user rules. Never override a category the user confirmed.
 - [ ] Optional LLM fallback returning `{ category, confidence, reason }`
 

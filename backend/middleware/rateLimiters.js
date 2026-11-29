@@ -22,5 +22,8 @@ export const authLimiter = make(15 * 60 * 1000, 20, "Too many attempts. Please t
 // AI requests cost money; cap them per client.
 export const aiLimiter = make(60 * 60 * 1000, 30, "AI Help limit reached. Please try again later.");
 
+// File uploads (CSV import) are heavier than normal requests.
+export const uploadLimiter = make(60 * 60 * 1000, 40, "Too many uploads. Please try again later.");
+
 // General API ceiling.
 export const apiLimiter = make(60 * 1000, 300, "Too many requests. Please slow down.");

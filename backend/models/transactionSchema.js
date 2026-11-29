@@ -15,6 +15,8 @@ export function buildTransactionSchema(type) {
             // Set only on entries generated from a recurring rule.
             recurringRuleId: { type: mongoose.Schema.Types.ObjectId, ref: "recurringRule" },
             occurrenceDate: { type: Date },
+            // Set only on CSV-imported entries: hash of (type, date, amount, description, ordinal).
+            importFingerprint: { type: String },
         },
         { timestamps: true },
     );
@@ -27,6 +29,11 @@ export function buildTransactionSchema(type) {
     schema.index(
         { recurringRuleId: 1, occurrenceDate: 1 },
         { unique: true, partialFilterExpression: { recurringRuleId: { $exists: true } } },
+    );
+    // Importing the same statement twice can't create duplicates.
+    schema.index(
+        { userId: 1, importFingerprint: 1 },
+        { unique: true, partialFilterExpression: { importFingerprint: { $exists: true } } },
     );
 
     return schema;

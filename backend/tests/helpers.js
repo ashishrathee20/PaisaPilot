@@ -26,5 +26,10 @@ export async function registerUser(overrides = {}) {
         put: (url, data) => request(app).put(url).set(auth).send(data),
         del: (url) => request(app).delete(url).set(auth),
         patch: (url, data) => request(app).patch(url).set(auth).send(data),
+        upload: (url, buffer, filename = "statement.csv", fields = {}) => {
+            let req = request(app).post(url).set(auth).attach("file", buffer, { filename, contentType: "text/csv" });
+            for (const [k, v] of Object.entries(fields)) req = req.field(k, typeof v === "string" ? v : JSON.stringify(v));
+            return req;
+        },
     };
 }

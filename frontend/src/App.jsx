@@ -17,6 +17,7 @@ import Profile from "./pages/Profile";
 import Budgets from "./pages/Budgets";
 import Recurring from "./pages/Recurring";
 import Goals from "./pages/Goals";
+import ImportExport from "./pages/ImportExport";
 import { API_ORIGIN as API_URL } from "./lib/api";
 
 
@@ -265,6 +266,7 @@ const App = () => {
           <Route path="/budgets" element={<Budgets />} />
           <Route path="/recurring" element={<Recurring />} />
           <Route path="/goals" element={<Goals />} />
+          <Route path="/import" element={<ImportExport />} />
 
           <Route
             path="/profile"

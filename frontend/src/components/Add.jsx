@@ -1,6 +1,7 @@
 import React from "react";
 import { modalStyles } from "../assets/dummyStyles";
 import { X } from "lucide-react";
+import { localISODate } from "../lib/format";
 
 const AddTransactionModal = ({
   showModal,
@@ -32,7 +33,7 @@ const AddTransactionModal = ({
   // Get current date in YYYY-MM-DD format
   const today = new Date();
   const currentYear = today.getFullYear();
-  const currentDate = today.toISOString().split("T")[0];
+  const currentDate = localISODate(today);
   const minDate = `${currentYear}-01-01`;
 
   const colorClass = modalStyles.colorClasses[color];

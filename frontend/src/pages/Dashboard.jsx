@@ -44,6 +44,7 @@ import {
 } from "recharts";
 import AddTransactionModal from "../components/Add";
 import { API_BASE, getToken } from "../lib/api";
+import { localISODate } from "../lib/format";
 
 
 const getAuthHeader = () => {
@@ -91,7 +92,7 @@ const Dashboard = () => {
   const [showAllExpense, setShowAllExpense] = useState(false);
 
   const [newTransaction, setNewTransaction] = useState({
-    date: new Date().toISOString().split("T")[0],
+    date: localISODate(),
     description: "",
     amount: "",
     type: "expense", //or income
@@ -391,7 +392,7 @@ const Dashboard = () => {
       await fetchDashboardOverview();
 
       setNewTransaction({
-        date: new Date().toISOString().split("T")[0],
+        date: localISODate(),
         description: "",
         amount: "",
         type: "expense",
