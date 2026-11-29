@@ -36,7 +36,8 @@ The project is being developed incrementally towards a production-grade personal
 | Savings goals | ✅ Implemented | Targets, contributions, required monthly amount for a target date, completion estimate from recent pace (only with enough history) |
 | Net worth | ⏳ Planned | See roadmap |
 | Reports | ✅ Implemented | CSV export (formula-injection safe) and PDF summary (totals, savings rate, categories, month by month, largest expenses) for any period, incl. Indian financial year |
-| Forecasting, advanced analytics | ⏳ Planned | See roadmap |
+| Analytics | ✅ Implemented | Server-side aggregation: 12-month cash flow and savings rate, category trends, top merchants, weekday pattern, recurring vs discretionary, fair month-to-date comparison, year-over-year |
+| Forecasting | ✅ Implemented | 30/60/90-day balance projection: scheduled recurring items + median weekly everyday spending with a 20th–80th percentile range; needs real history; irregular income excluded; self back-test over the last 4 weeks |
 | Dark mode | ✅ Implemented | Toggle in the top bar; follows the system setting until you choose; no flash on load |
 | Landing page, full UI redesign | ⏳ Planned | See roadmap |
 | Deployment | ✅ Live | Frontend on Vercel, API on Render, MongoDB Atlas. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
@@ -170,6 +171,8 @@ All private routes need `Authorization: Bearer <token>`. Errors share one shape:
 | POST | `/api/import/commit` | Multipart `file` + `mapping` → imported / duplicates skipped / rejected rows |
 | GET | `/api/reports/transactions.csv?from=&to=` | Transactions as CSV |
 | GET | `/api/reports/summary.pdf?from=&to=` | PDF summary report |
+| GET | `/api/analytics/overview?months=` | Cash flow, categories, merchants, comparisons (3–24 months) |
+| GET | `/api/analytics/forecast?horizon=` | 30, 60 or 90-day projection with range, components, assumptions and back-test |
 | POST | `/api/ai/chat` | `{ messages: [{ role, content }] }` → `{ reply }` |
 
 Example budget response item:

@@ -15,12 +15,14 @@ import {
   Repeat,
   PiggyBank,
   ArrowUpDown,
+  BarChart3,
 } from "lucide-react";
 
 const MENU_ITEMS = [
   { text: "Dashboard", path: "/", icon: <Home size={20} /> },
   { text: "Income", path: "/income", icon: <ArrowUp size={20} /> },
   { text: "Expenses", path: "/expense", icon: <ArrowDown size={20} /> },
+  { text: "Insights", path: "/insights", icon: <BarChart3 size={20} /> },
   { text: "Budgets", path: "/budgets", icon: <Target size={20} /> },
   { text: "Recurring", path: "/recurring", icon: <Repeat size={20} /> },
   { text: "Goals", path: "/goals", icon: <PiggyBank size={20} /> },

@@ -56,7 +56,7 @@ This file tracks progress against the full product specification (18 phases). It
 - [x] Entries record the expected amount; the UI states the app isn't connected to a bank
 
 ### M9: Analytics & reports
-- [ ] Aggregation endpoints: cash flow by month, category and merchant trends, MoM and YoY, largest expenses, recurring vs discretionary
+- [x] Aggregation endpoints: cash flow by month, category and merchant trends, MoM and YoY, largest expenses, recurring vs discretionary
 - [x] Financial-year (April–March) report preset
 - [x] CSV and PDF report downloads
 - [ ] Index review based on real query plans (`explain()`), with before/after timings
@@ -75,9 +75,9 @@ This file tracks progress against the full product specification (18 phases). It
 - [ ] Optional LLM fallback returning `{ category, confidence, reason }`
 
 ### M12: Forecasting
-- [ ] 30/60/90-day cash-flow projection: recurring obligations + moving-average discretionary spend, with an uncertainty band
-- [ ] "Not enough history" state, outlier handling, explained assumptions
-- [ ] Back-testing tests (predict a known month from earlier data)
+- [x] 30/60/90-day cash-flow projection: recurring obligations + median weekly discretionary spend, with a percentile band
+- [x] "Not enough history" state (incl. sparse logs), median for outlier resistance, explained assumptions
+- [x] Back-test (predict the last 4 weeks from earlier data), shown in the UI and covered by tests
 
 ### M13: Goals, net worth, investments
 - [x] Savings goals with contributions and an estimated completion date from the actual contribution rate
